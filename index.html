@@ -22,8 +22,24 @@ button:disabled{opacity:.4}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.stat b{display:block;font:600 1.7rem Trirong,serif;color:var(--ice)}
 ol{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,auto);grid-auto-flow:column;gap:4px 8px;list-style:none;padding:0;margin:0}
 li{border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:.9rem}li.o{color:var(--ice);font-weight:600}
-#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;z-index:2}#modal>div{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:340px;white-space:pre-line}
-</style></head><body><main id="app"></main><div id="modal"><div></div></div>
+#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;z-index:2}#modal>div{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:340px;max-height:80vh;overflow:auto;white-space:pre-line}
+/* CERYDRA THEME */
+:root{--gold:#b8933f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--gold:#ecd59b}}
+:root[data-theme=dark]{--gold:#ecd59b}
+body{background-image:repeating-conic-gradient(rgba(70,130,255,.07) 0 25%,transparent 0 50%);background-size:44px 44px}
+section{border:1px solid var(--gold);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line)}
+h1,h2{color:var(--gold)}
+header{position:relative;isolation:isolate;text-align:center}
+header::before{content:"";position:absolute;inset:-8px 0 0;z-index:-1;background:radial-gradient(40% 90% at 20% 100%,#1e90ff66,transparent 70%),radial-gradient(35% 110% at 50% 100%,#53d8ff66,transparent 70%),radial-gradient(40% 80% at 80% 100%,#3b5bff66,transparent 70%);transform-origin:bottom;animation:flame 1.8s ease-in-out infinite alternate}
+@keyframes flame{to{transform:scaleY(1.3) skewX(4deg);opacity:.6}}
+#glow{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 45px var(--gold)}#glow.on{opacity:1}
+#mg{position:fixed;inset:0;z-index:3;display:none;place-content:center;gap:14px;padding:20px;background:var(--bg);text-align:center}
+.bar{position:relative;width:min(84vw,480px);height:56px;border:2px solid var(--gold);background:var(--card);overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;transform:translateX(-50%)}
+#tap{padding:26px;font-size:1.3rem;touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){header::before{animation:none}}
+</style></head><body><main id="app"></main><div id="modal"><div></div></div><div id="mg"></div><div id="glow"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -93,7 +109,7 @@ const questionSet = [
 ];
 
 const K='cerydra-v2',$=s=>document.querySelector(s),R=[...Array(20)].map((_,i)=>i+1);
-const fresh=()=>({ready:0,sheet:[],open:{},hp:30,q:45,b:0,asked:0,single:0,cool:0,triple:0,win:0,swaps:0,paid:0,reset:0,r2:0,r2req:0,qc:0,qlock:0,used:{},letters:{},hints:[],due:0,pend:null,guess:null,hist:[],tried:{},log:'',can:{},u:[]});
+const fresh=()=>({ready:0,sheet:[],open:{},hp:30,q:45,b:0,asked:0,single:0,cool:0,triple:0,win:0,swaps:0,paid:0,reset:0,r2:0,r2req:0,mg:null,qc:0,qlock:0,used:{},letters:{},hints:[],due:0,pend:null,guess:null,hist:[],tried:{},log:'',can:{},u:[]});
 let S=fresh(),view='p',D={},err='',ROOM='',UID='',C=[],NOTE='',db;
 const ref=p=>db.ref('rooms/'+ROOM+'/'+p);
 const fail=e=>{err='เชื่อมต่อไม่สำเร็จ: '+e.message;draw()};
@@ -117,7 +133,7 @@ function status(){const n=20-free().length,a=S.asked;return `<section><div class
 ${S.hp<=0?'<h2>HP หมด ผู้เล่นแพ้</h2>':n==20?'<h2>เปิดครบ 20 ผู้เล่นชนะ</h2>':''}
 <ol>${R.map(r=>`<li class="${S.open[r]?'o':''}">${r}. ${S.open[r]?esc(S.open[r]):S.letters[r]?esc(S.letters[r])+'…':''}</li>`).join('')}</ol></section>`}
 
-function player(){const over=S.hp<=0||!free().length,busy=over||S.pend||S.guess;let h='';
+function player(){const over=S.hp<=0||!free().length,busy=over||S.pend||S.guess;let h=mgPlayer();
 h+=box('ถามคำถาม',S.pend?'<p>ส่งแล้ว ยื่นเครื่องให้ผู้คุม</p>':[0,1,2].map(i=>`<div class="row"><span class="mut">คำถามที่ ${i+1}</span>${btn('rndq:'+i,'🎲 สุ่ม')}</div><select data-a="pickq:${i}"><option value="">-- เลือกจากคลัง 60 ข้อ (หรือพิมพ์เอง) --</option>${questionSet.map((x,idx)=>`<option value="${idx}">${idx+1}. ${esc(x.q)}</option>`).join('')}</select>${inp('q'+i,'คำถาม')}${[1,2,3].map(j=>inp(`c${i}${j}`,'ช้อยส์ '+j)).join('')}${sel('t'+i,[['q','ใช้คำถามปกติ'],['b','ใช้โบนัส']])}`).join('')+btn('ask','ส่งคำถาม','m',busy));
 
 
@@ -126,17 +142,17 @@ h+=box('ทายตัวละคร',S.guess?'<p>ส่งคำทายแ�
 h+=box('ร้านแลกของ',btn('buyq','1 HP ซื้อคำถามปกติ','',over||S.hp<2||S.q>=45)+btn('buyb','1 HP ซื้อโบนัส','',over||S.hp<2||S.b>=50)+btn('b2q','1 โบนัสเป็นคำถามปกติ','',over||!S.b||S.q>=45)+btn('q2hp',`1 คำถามเป็น 1 HP (เหลือ ${5-swapsUsed()})`,'',over||!S.q||S.hp>=30||swapsUsed()>=5)+btn('paid',`5 HP สุ่มคำใบ้และอักษร (เหลือ ${5-S.paid})`,'',over||S.hp<6||S.paid>=5||!S.can.paid)+btn('r2',`4 HP ใบ้อันดับ 2 (เหลือ ${3-S.r2})`,'',over||S.hp<5||S.r2>=3||S.r2req||S.open[2]||!S.can.r2));
 h+=box('กระดาษจดส่วนตัว',`<textarea data-note rows="4">${esc(NOTE)}</textarea>`);return h}
 
-function control(){let h='';
+function control(){let h=mgControl();
 h+=box('ชดเชย ?',S.qlock?`ครบ 6/6 ระงับอยู่ อีก ${Math.max(0,S.qlock-S.asked)} คำถามปกติ`:`ใช้แล้ว ${S.qc}/6`);
 if(S.pend)h+=box('ตอบคำถาม',S.pend.map((x,i)=>`<p><b>${esc(x.q)}</b><br>1) ${esc(x.c[0])}<br>2) ${esc(x.c[1])}<br>3) ${esc(x.c[2])}</p>`+['1','2','3','+','-','?'].map(v=>btn(`mark:${i}:${v}`,v,D['a'+i]==v?'on':'')).join('')+(D['a'+i]=='?'?inp('why'+i,'เหตุผลสั้นๆ (ถ้ามี)'):'')).join('')+'<br>'+btn('answer','ส่งคำตอบ','m'));
 if(S.guess)h+=box('ตัดสินคำทาย',S.guess.map((g,i)=>`<p>อันดับ ${g.r}: ทายว่า <b>${esc(g.n)}</b><br><span class="mut">โพย: ${esc(S.sheet[g.r-1].n)}</span></p>${btn(`j:${i}:1`,'ถูก',D['j'+i]===1?'on':'')}${btn(`j:${i}:0`,'ผิด',D['j'+i]===0?'on':'')}`).join('')+'<br>'+btn('bm','โหมด [บ]: '+(D.bm?'เปิด':'ปิด'),D.bm?'on':'')+btn('judge','ยืนยันผลตัดสิน','m'));
 if(S.r2req)h+=box('ผู้เล่นขอใบ้อันดับ 2 (เลือกใบ)',cards(2).map(i=>btn('pick:'+i,esc(S.sheet[1].h[i]))).join(''));
-h+=box('สุ่ม',btn('hint',`สุ่มคำใบ้ 1/3 (ค้าง ${S.due} รอบ)`,'m',!S.due)+btn('rng:act','กิจกรรมลับ 1/2')+btn('rng:mini','มินิเกม 1/3')+btn('rng:w1','กงล้อชุด 1')+btn('rng:w2','กงล้อชุด 2')+`<p><b>${esc(S.log)}</b></p>`);
+h+=box('สุ่ม',btn('hint',`สุ่มคำใบ้ 1/3 (ค้าง ${S.due} รอบ)`,'m',!S.due)+btn('rng:act','กิจกรรมลับ 1/2')+btn('rng:mini','มินิเกม 1/3')+btn('rng:w1','กงล้อชุด 1')+btn('rng:w2','กงล้อชุด 2')+btn('mgopen','เปิดกล่อง [อ]','',!!S.mg)+`<p><b>${esc(S.log)}</b></p>`);
 h+=box('ปรับค่าเอง (รางวัลอีเว้นท์และมินิเกม)',['hp:HP','q:คำถาม','b:โบนัส'].map(x=>{const[k,t]=x.split(':');return `<div class="row">${t} ${btn(`adj:${k}:-1`,'−1')}${btn(`adj:${k}:1`,'+1')}</div>`}).join('')+btn('ev6','+6 อีเวนต์')+btn('ev12','+12 ซีเคร็ต')+btn('undo','ย้อนกลับ 1 ขั้น','',!S.u.length)+btn('new','เริ่มเกมใหม่'));
 h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div>`).join(''));return h}
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
-let h=`<header><h1>ท้องพระโรง Cerydra</h1></header>`+(err?`<p>${esc(err)}</p>`:'');
+let h=`<header><h1>ท้องพระโรง Cerydra</h1><span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
 if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=box('เริ่มเล่น',btn('create','สร้างห้อง (ผู้คุม)','m')+inp('code','รหัสห้อง')+btn('join','เข้าห้อง (ผู้เล่น)'));
 else{h+=`<p>รหัสห้อง <b>${ROOM}</b> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
@@ -144,16 +160,21 @@ if(!S.ready)h+=view=='c'?setup():'<p>รอผู้คุมตั้งโพ�
 else h+=status()+(view=='p'?player():control())
 +box('คำใบ้ที่เปิดแล้ว',S.hints.map(x=>`<div>${esc(x)}</div>`).join('')||'<p class="mut">ยังไม่มีคำใบ้</p>')
 +box('ประวัติถาม-ตอบและคำทาย',[...S.hist].reverse().map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>');
-h+=box('แชท',C.map(c=>`<div><b>${c.w=='c'?'ผู้คุม':'ผู้เล่น'}:</b> ${esc(c.t)}</div>`).join('')+inp('msg','พิมพ์ข้อความ')+btn('chat','ส่ง'))}
-a.innerHTML=h;const n=k?a.querySelector(`[data-k="${k}"]`):nt?a.querySelector('[data-note]'):null;if(n){n.focus();try{n.setSelectionRange(at,at)}catch(e){}}}
+h+=box('แชท',C.map(c=>`<div><b>${c.w=='c'?'ผู้คุม':'ผู้เล่น'}:</b> ${esc(c.t)}${view=='c'?' '+btn('del:'+c.k,'✕'):''}</div>`).join('')+inp('msg','พิมพ์ข้อความ')+btn('chat','ส่ง'))}
+a.innerHTML=h;glow();const n=k?a.querySelector(`[data-k="${k}"]`):nt?a.querySelector('[data-note]'):null;if(n){n.focus();try{n.setSelectionRange(at,at)}catch(e){}}}
 
 function enter(code,role){ROOM=code;view=role;S=fresh();C=[];D={};try{localStorage.setItem(K,JSON.stringify({code,role}));NOTE=localStorage.getItem(K+code)||''}catch(e){}
-ref('chat').on('child_added',x=>{C.push(x.val());draw()},fail);
+ref('chat').on('child_added',x=>{C.push({...x.val(),k:x.key});draw()},fail);
+ref('chat').on('child_removed',x=>{C=C.filter(c=>c.k!=x.key);draw()});
 if(role=='p')ref('pub').on('value',x=>{if(x.val())S=Object.assign(fresh(),JSON.parse(x.val()));draw()},fail);
 else ref('secret').once('value').then(x=>{if(x.val())S=Object.assign(fresh(),JSON.parse(x.val()));draw();ref('inbox').on('child_added',m=>{try{const{t,d}=JSON.parse(m.val());H[t](d)}catch(e){}m.ref.remove()},fail)}).catch(fail);
 draw()}
 const over=()=>!S.ready||S.hp<=0||!free().length;
 const H={
+mgmode(m){if(S.mg&&S.mg.st=='choose'&&S.q>0&&(m=='rhythm'||m=='praise'))act(()=>{S.q--;S.mg.st=m})},
+mgscore(n){if(S.mg&&S.mg.st=='rhythm'&&n>=0&&n<=90)act(()=>reward(n,n+' ดาว'))},
+mgpraise(t){if(S.mg&&S.mg.st=='praise')act(()=>{S.mg.st='judge';S.mg.text=t})},
+mgpick(x){if(S.mg&&S.mg.st=='pick'&&free().includes(x))act(()=>{S.open[x]=S.sheet[x-1].n;S.hp+=2;S.hist.push(`กล่อง [อ]: เฉลยอันดับ ${x} และ +2 HP`);S.mg=null})},
 ask(L){const nq=L.filter(x=>x.t=='q').length,nb=L.length-nq;if(over()||S.pend||S.guess||!L.length||L.length>3||nq>S.q||nb>S.b)return;act(()=>{const a=S.asked;S.q-=nq;S.b-=nb;S.asked+=nq;if(S.asked>=42&&!S.reset){S.reset=1;S.paid=0}S.due+=Math.floor(S.asked/3)-Math.floor(a/3);if(Math.min(4,Math.floor(S.asked/6))>Math.min(4,Math.floor(a/6)))S.hist.push('ถึงรอบอีเว้นท์พิเศษ ให้ตอบทันที (ผู้คุมให้รางวัลเอง)');S.pend=L})},
 guess(G){const f=free(),n=G.length;if(over()||S.pend||S.guess||!(f.length<3?n>=1&&n<=f.length:n==1||n==3)||new Set(G.map(g=>g.r)).size<n||G.some(g=>!f.includes(g.r)||S.tried[g.r+'|'+g.n.toLowerCase()]))return;G.forEach((g,i)=>D['j'+i]=g.n.toLowerCase()==S.sheet[g.r-1].n.toLowerCase()?1:0);act(()=>S.guess=G)},
 buyq(){if(!over()&&S.hp>1&&S.q<45)act(()=>{S.hp--;S.q++})},
@@ -164,16 +185,59 @@ paid(){const p=free().flatMap(r=>cards(r).map(i=>[r,i]));if(!over()&&S.hp>5&&S.p
 r2(){if(!over()&&S.hp>4&&S.r2<3&&!S.r2req&&!S.open[2]&&cards(2).length)act(()=>S.r2req=1)}
 };
 
+const single=n=>n<18||n>35;
+const pre=p=>(single(questionSet.indexOf(p)+1)?'[อันดับ ] ':'')+p.q;
+const noRank=q=>/\[อันดับ\s*\]/.test(q)||(questionSet.some((x,i)=>single(i+1)&&q.includes(x.q))&&!/\[อันดับ\s*([1-9]|1[0-9]|20)\s*\]/.test(q));
+const RULES=`กติกา v1.1.0.7
+
+เป้าหมาย: ทายชื่อและอันดับ 20 ตัว (5 ดาว) ให้ครบ ถ้า HP หมดคือแพ้
+
+คำถาม: ปกติ 45 (สูงสุด 45) โบนัสสูงสุด 50 ส่งครั้งละไม่เกิน 3 ข้อ ข้อละ 3 ช้อยส์
+คำตอบ: 1 2 3 / + ตรงหลายช้อยส์ / - ไม่ตรงเลย / ? มีชื่อตัวละครหรือไม่แน่ใจ
+โดน + หรือ - 2 ข้อขึ้นไปในข้อความเดียว คืน 1 คำถาม
+? คืน 1 คำถาม สูงสุด 6 ครั้ง แล้วพักจนถามปกติครบ 3 ข้อ
+
+ทาย 1 ตัว: ผิด -1 HP ผิดสะสม 6 ครั้ง +2 โบนัส แล้วพักนับ 3 คำถาม
+ทาย 3 ตัว: ถูกครบ +1 โบนัส (ไม่มีช่องที่เปิดอักษร +1 HP ด้วย) / ผิด 2 ตัว -1 HP / ผิดหมด -3 HP (ครบ 3 ครั้ง +3 โบนัส)
+เหลือ 1-2 ช่อง: ไม่ถูกครบ -1 HP
+
+HP: เริ่มและสูงสุด 30
+1 HP แลก 1 คำถาม / 1 คำถามปกติแลก 1 HP (5 ครั้งต่อ 24 คำถาม)
+คำใบ้สุ่ม: ทุก 3 คำถาม โอกาส 1/3
+ซื้อคำใบ้: 5 HP ได้อักษรแรกด้วย (5 ครั้ง รีเซ็ตเมื่อถามครบ 42)
+ใบ้อันดับ 2: 4 HP (3 ครั้ง)
+อีเวนต์พิเศษ: ทุก 6 คำถาม รวม 4 ครั้ง ถูกได้ +6 โบนัส
+มีอีเวนต์และกิจกรรมลับ แจ้งเมื่อปลดล็อก
+คำถามโบนัสไม่นับรอบใด ๆ`;
+/* MINIGAME */
+let seen=null,gt;
+function glow(){if(!S.ready){seen=null;return}const o=20-free().length,e=Math.min(4,Math.floor(S.asked/6));if(seen&&(o>seen[0]||e>seen[1])){$('#glow').className='on';clearTimeout(gt);gt=setTimeout(()=>$('#glow').className='',3500)}seen=[o,e]}
+function mgPlayer(){const m=S.mg;if(!m)return '';const t={choose:`<p>ค่าเข้า 1 คำถามปกติ</p>${btn('mgmode:rhythm','กดจังหวะ','m',!S.q)}${btn('mgmode:praise','เขียนอวย','m',!S.q)}${S.q?'':'<p class="mut">ไม่มีคำถามปกติ ใช้โบนัสแลกก่อน</p>'}`,rhythm:btn('mgplay','เริ่มกดจังหวะ 9 รอบ','m'),praise:`<textarea data-k="praise" rows="4" placeholder="อวย Cerydra ให้สุดใจ">${esc(D.praise)}</textarea>${btn('mgsend','ส่งคำอวย','m')}`,judge:'<p>รอผู้คุมให้ดาว</p>',pick:`<p>👑 ได้ ${m.score} ดาว เลือกอันดับที่จะเฉลย</p>${sel('mgr',[['','เลือกอันดับ'],...free().map(r=>[r,'อันดับ '+r])])}${btn('mgpick','เปิดเฉลย','m')}`}[m.st];return box('กล่อง [อ] ชม Cerydra',t)}
+function mgControl(){const m=S.mg;if(!m)return '';let h=`<p class="mut">${{choose:'รอผู้เล่นเลือกโหมด',rhythm:'ผู้เล่นกำลังกดจังหวะ',praise:'รอคำอวย',judge:'ให้ดาวคำอวย',pick:'รอผู้เล่นเลือกอันดับ'}[m.st]}</p>`;if(m.st=='judge')h+=`<p>${esc(m.text)}</p>`+[[0,'0–29: +1 โบนัส'],[30,'30–49: +2 HP'],[50,'50–79: +3 โบนัส'],[80,'80–90: เฉลย 1 ตัว +2 HP']].map(([n,t])=>btn('mgtier:'+n,t)).join('');return box('กล่อง [อ]',h+btn('mgcancel','ยกเลิกกล่อง'))}
+function reward(n,label){S.hist.push('กล่อง [อ]: '+label);if(n>=80){S.mg={st:'pick',score:label};return}if(n>=50)S.b+=3;else if(n>=30)S.hp+=2;else S.b+=1;S.mg=null}
+function startMG(){const el=$('#mg'),key=K+ROOM+'mg';let g={id:S.mg.id,n:0,score:0};try{const x=JSON.parse(localStorage.getItem(key));if(x&&x.id==g.id)g=x}catch(e){}let pos=0,goal,t0,raf,lock;el.style.display='grid';
+const finish=()=>{el.innerHTML=`<div style="font-size:5rem">${g.score>=80?'👑':g.score>=30?'✨':'🥀'}</div><h2>${g.score} / 90 ดาว</h2><button class="m" id="ok">ส่งผล</button>`;$('#ok').onclick=()=>{el.style.display='none';send('mgscore',g.score)}};
+const round=()=>{if(g.n>=9)return finish();const dur=[1600,1100,750][g.n/3|0];goal=12+Math.random()*76;lock=0;t0=performance.now();el.innerHTML=`<h2>รอบ ${g.n+1}/9 (${['ช้า','ปานกลาง','เร็ว'][g.n/3|0]})</h2><div class="bar"><i style="left:${goal}%;width:24%;background:#3b82f655"></i><i style="left:${goal}%;width:8%;background:var(--gold)"></i><i id="nd" style="width:4px;background:var(--ink)"></i></div><p id="res">${g.score} ดาว</p><button class="m" id="tap">กด!</button>`;const nd=$('#nd'),move=t=>{const k=(Math.max(0,t-t0)/dur)%2;pos=(k>1?2-k:k)*100;nd.style.left=pos+'%';raf=requestAnimationFrame(move)};raf=requestAnimationFrame(move);
+$('#tap').onpointerdown=()=>{if(lock)return;lock=1;cancelAnimationFrame(raf);const d=Math.abs(pos-goal),p=d<=4?10:d<=12?5:0;g.score+=p;g.n++;try{localStorage.setItem(key,JSON.stringify(g))}catch(e){}$('#res').textContent=['พลาด +0','ใกล้แล้ว +5','ตรงเป๊ะ +10'][p/5];setTimeout(round,700)}};round()}
 const A={
-  rndq(i){const used=[0,1,2].map(k=>D['q'+k]);const pool=questionSet.filter(x=>!used.includes(x.q));const p=(pool.length?pool:questionSet)[Math.random()*(pool.length||questionSet.length)|0];D['q'+i]=p.q;D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
-pickq(i,idx){if(idx===''){D['q'+i]=D[`c${i}1`]=D[`c${i}2`]=D[`c${i}3`]='';return draw()}const p=questionSet[+idx];D['q'+i]=p.q;D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
+mgopen(){modal('เปิดกล่อง [อ] ให้ผู้เล่น?',()=>act(()=>S.mg={st:'choose',id:Date.now()}))},
+mgmode(m){modal('จ่าย 1 คำถามปกติเพื่อเริ่ม?',()=>send('mgmode',m))},
+mgplay(){startMG()},
+mgsend(){const t=(D.praise||'').trim();if(!t)return modal('เขียนคำอวยก่อน');modal('ส่งคำอวย?',()=>{delete D.praise;send('mgpraise',t.slice(0,1000))})},
+mgtier(n){modal('ยืนยันรางวัลช่วงนี้?',()=>act(()=>reward(+n,'เขียนอวย ช่วง '+['0–29','30–49','50–79','80–90'][[0,30,50,80].indexOf(+n)]+' ดาว')))},
+mgpick(){const r=+D.mgr;if(!free().includes(r))return modal('เลือกอันดับก่อน');modal('เฉลยอันดับ '+r+'?',()=>{delete D.mgr;send('mgpick',r)})},
+mgcancel(){modal('ยกเลิกกล่อง [อ]? (ค่าเข้าไม่คืนเอง)',()=>act(()=>S.mg=null))},
+rules(){modal(RULES)},
+del(k){modal('ลบข้อความนี้?',()=>ref('chat/'+k).remove().catch(fail))},
+  rndq(i){const used=[0,1,2].map(k=>D['q'+k]);const pool=questionSet.filter(x=>!used.some(u=>u&&u.includes(x.q)));const p=(pool.length?pool:questionSet)[Math.random()*(pool.length||questionSet.length)|0];D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
+pickq(i,idx){if(idx===''){D['q'+i]=D[`c${i}1`]=D[`c${i}2`]=D[`c${i}3`]='';return draw()}const p=questionSet[+idx];D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
 
 start(){const L=(D.sheet||'').split('\n').map(x=>x.trim()).filter(Boolean);if(L.length!=20)return modal(`ต้องมี 20 บรรทัด ตอนนี้มี ${L.length}`);const sheet=L.map(l=>{const[n,...h]=l.split('|').map(x=>x.trim());return{n,h}});if(sheet.some(s=>!s.n||s.h.filter(Boolean).length!=3))return modal('ทุกบรรทัดต้องมีชื่อและคำใบ้ 3 ข้อ คั่นด้วย |');D={};act(()=>{S.ready=1;S.sheet=sheet});S.u=[];save();draw()},
 create(){const c=Math.random().toString(36).slice(2,7).toUpperCase();db.ref('rooms/'+c+'/host').set(UID).then(()=>enter(c,'c')).catch(fail)},
 join(){const c=(D.code||'').trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c))return modal('รหัสห้องมี 5 ตัว');const r=db.ref('rooms/'+c);r.child('host').once('value').then(async h=>{if(!h.val())return modal('ไม่พบห้องนี้');const p=(await r.child('player').once('value')).val();if(h.val()==UID)return modal('เครื่องนี้เป็นผู้คุมของห้องนี้ ให้ใช้อีกเครื่อง');if(p&&p!=UID)return modal('ห้องนี้มีผู้เล่นแล้ว');if(!p)await r.child('player').set(UID);enter(c,'p')}).catch(fail)},
 leave(){modal('ออกจากห้อง? จดรหัสไว้ถ้าจะกลับมา',()=>{try{localStorage.removeItem(K)}catch(e){}location.reload()})},
 ask(){const L=[];for(let i=0;i<3;i++){const q=(D['q'+i]||'').trim(),c=[1,2,3].map(j=>(D[`c${i}${j}`]||'').trim());if(!q&&!c.join(''))continue;if(!q||c.some(x=>!x))return modal(`คำถามที่ ${i+1} ต้องกรอกคำถามและช้อยส์ให้ครบ`);L.push({q,c,t:D['t'+i]||'q'})}
-const nq=L.filter(x=>x.t=='q').length,nb=L.length-nq;if(!L.length)return modal('กรอกอย่างน้อย 1 คำถาม');if(nq>S.q||nb>S.b)return modal('คำถามปกติหรือโบนัสไม่พอ');
+const nq=L.filter(x=>x.t=='q').length,nb=L.length-nq;if(L.some(x=>noRank(x.q)))return modal('เติมเลขอันดับ 1–20 ใน [อันดับ ] ก่อนส่ง');if(!L.length)return modal('กรอกอย่างน้อย 1 คำถาม');if(nq>S.q||nb>S.b)return modal('คำถามปกติหรือโบนัสไม่พอ');
 modal(`ส่ง ${L.length} ข้อ (ปกติ ${nq}, โบนัส ${nb})?`,()=>{for(let i=0;i<3;i++)['q'+i,`c${i}1`,`c${i}2`,`c${i}3`].forEach(k=>delete D[k]);send('ask',L)})},
 mark(i,v){D['a'+i]=v;draw()},
 answer(){if(S.pend.some((_,i)=>!D['a'+i]))return modal('ตอบให้ครบทุกข้อก่อน');act(()=>{let pm=0;S.pend.forEach((x,i)=>{const v=D['a'+i];if(v=='?'&&!S.qlock&&S.qc<6){S.q=Math.min(45,S.q+1);if(++S.qc==6)S.qlock=S.asked+3}if(v=='+'||v=='-')pm++;S.hist.push(`ถาม: ${x.q} (1 ${x.c[0]}, 2 ${x.c[1]}, 3 ${x.c[2]}) ตอบ: ${v}${v=='?'&&D['why'+i]?' '+D['why'+i]:''}`);delete D['a'+i];delete D['why'+i]});if(pm>=2)S.q++;if(S.qlock&&S.asked>=S.qlock){S.qlock=0;S.qc=0}S.pend=null})},
