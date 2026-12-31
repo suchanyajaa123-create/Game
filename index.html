@@ -118,7 +118,7 @@ const send=(t,d=null)=>ref('inbox').push(JSON.stringify({t,d})).catch(fail);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function act(f){const{u,...now}=S;const prev=JSON.stringify(now);f();S.q=Math.min(45,S.q);S.b=Math.min(50,S.b);S.hp=Math.max(0,Math.min(30,S.hp));S.u.push(prev);if(S.u.length>10)S.u.shift();save();draw()}
 function modal(msg,ok,pw){const m=$('#modal'),d=m.firstChild;d.innerHTML=esc(msg)+(pw?'<input id="pw" type="password" inputmode="numeric">':'')+'<div class="row">'+(ok?'<button class="m" id="y">ยืนยัน</button>':'')+'<button id="n">'+(ok?'ยกเลิก':'ตกลง')+'</button></div>';m.style.display='grid';$('#n').onclick=()=>m.style.display='none';if(ok)$('#y').onclick=()=>{const v=pw&&$('#pw').value;m.style.display='none';ok(v)}}
-const inp=(k,ph)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}">`;
+const inp=(k,ph)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
 const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${D[k]==v?' selected':''}>${t}</option>`).join('')}</select>`;
 const btn=(a,t,c,off)=>`<button data-a="${a}" class="${c||''}"${off?' disabled':''}>${t}</button>`;
 const box=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
@@ -153,10 +153,10 @@ h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
 let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1>
-<span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
+const inp=(k,ph)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
 if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=box('เริ่มเล่น',btn('create','สร้างห้อง (ผู้คุม)','m')+inp('code','รหัสห้อง')+btn('join','เข้าห้อง (ผู้เล่น)'));
-else{h+=`<p>รหัสห้อง <b>${ROOM}</b> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
+else{h+=`<p>รหัสห้อง <b>${ROOM}</b> <button type="button" onclick="navigator.clipboard.writeText('${ROOM}');this.textContent='✅';setTimeout(()=>this.textContent='📋',1200)">📋</button> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
 if(!S.ready)h+=view=='c'?setup():'<p>รอผู้คุมตั้งโพย…</p>';
 else h+=status()+(view=='p'?player():control())
 +box('คำใบ้ที่เปิดแล้ว',S.hints.map(x=>`<div>${esc(x)}</div>`).join('')||'<p class="mut">ยังไม่มีคำใบ้</p>')
