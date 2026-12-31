@@ -152,8 +152,7 @@ h+=box('ปรับค่าเอง (รางวัลอีเว้นท�
 h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div>`).join(''));return h}
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
-let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1>
-const inp=(k,ph)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1><div style="color:var(--gold);letter-spacing:4px;font-size:.85rem;margin-top:4px">❖ ❖ ❖ ❖ ❖</div><span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')} <button type="button" onclick="const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'">🌓</button></header>`+(err?`<p>${esc(err)}</p>`:'');
 if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=box('เริ่มเล่น',btn('create','สร้างห้อง (ผู้คุม)','m')+inp('code','รหัสห้อง')+btn('join','เข้าห้อง (ผู้เล่น)'));
 else{h+=`<p>รหัสห้อง <b>${ROOM}</b> <button type="button" onclick="navigator.clipboard.writeText('${ROOM}');this.textContent='✅';setTimeout(()=>this.textContent='📋',1200)">📋</button> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
