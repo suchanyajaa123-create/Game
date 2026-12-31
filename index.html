@@ -2,7 +2,6 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THE IMPERATOR'S THRONE</title>
-</title>
 <meta name="claude:search" content="เกมทายตัวละครและอันดับ 20 ช่อง เล่นสองคนบนมือถือเครื่องเดียว สลับหน้าผู้เล่นกับผู้คุม มีคำถามสามช้อยส์ พลังชีวิต คำใบ้สุ่ม และแชท ธีมน้ำเงินฟ้าลายกระดานหมากรุก">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +46,14 @@ header::before{content:"";position:absolute;inset:-8px 0 0;z-index:-1;background
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:0}}
 .shake{animation:shk .5s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 #glow.red{opacity:1;box-shadow:inset 0 0 60px 14px #e11d48}
-</style></head><body><main id="app"></main><div id="modal"><div></div></div><div id="mg"></div><div id="glow"></div><div id="pop"></div><div id="dust"></div>
+main{padding-bottom:130px}
+#tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);padding:6px 0}
+#tabs button{margin:0;padding:8px 2px;font-size:.8rem;line-height:1.3}
+#app[data-tab=board] section[data-t]:not([data-t=board]),#app[data-tab=ask] section[data-t]:not([data-t=ask]),#app[data-tab=shop] section[data-t]:not([data-t=shop]),#app[data-tab=chat] section[data-t]:not([data-t=chat]){display:none}
+#fab{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:1}
+#fab button{width:48px;height:48px;border-radius:50%;margin:0;padding:0;border:2px solid var(--gold);font-size:1.3rem}
+.orn{color:var(--gold);letter-spacing:4px;font-size:.8rem}
+</style></head><body><main id="app"></main><div id="modal"><div></div></div><div id="mg"></div><div id="glow"></div><div id="pop"></div><div id="dust"></div><div id="fab"><button id="fr" aria-label="กติกา">📖</button><button id="ft" aria-label="สลับโหมดสว่างมืด">🌓</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -129,7 +135,10 @@ function modal(msg,ok,pw){const m=$('#modal'),d=m.firstChild;d.innerHTML=esc(msg
 const inp=(k,ph)=>`<input data-k="${k}" placeholder="${ph}" value="${esc(D[k])}">`;
 const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${D[k]==v?' selected':''}>${t}</option>`).join('')}</select>`;
 const btn=(a,t,c,off)=>`<button data-a="${a}" class="${c||''}"${off?' disabled':''}>${t}</button>`;
-const box=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const TAB=t=>t.startsWith('คำใบ้')?'board':t=='แชท'?'chat':/^(ร้าน|กระดาษ|สุ่ม|ปรับค่า|โพย)/.test(t)?'shop':'ask';
+let tab='board',chatSeen=0;
+function tabs(){if(tab=='chat')chatSeen=C.length;const work=view=='c'?S.pend||S.guess||S.r2req||(S.mg&&S.mg.st=='judge'):S.mg;return '<nav id="tabs">'+[['board','👑 กระดาน 20'],['ask','❓ ถาม/ทาย'+(work?' 🔴':'')],['shop','🛒 ร้าน & ตัดตัวเลือก'],['chat','💬 แชต'+(C.length>chatSeen?' 🔴':'')]].map(([k,t])=>btn('tab:'+k,t,tab==k?'on':'')).join('')+'</nav>'}
+const box=(t,h)=>`<section data-t="${TAB(t)}"><h2>${t}</h2>${h}</section>`;
 const free=()=>R.filter(r=>!S.open[r]);
 const cards=r=>[0,1,2].filter(i=>S.sheet[r-1].h[i]&&!S.used[r+'-'+i]);
 const swapsUsed=()=>Math.floor(S.asked/24)==S.win?S.swaps:0;
@@ -139,7 +148,7 @@ function setup(){return box('ตั้งค่าก่อนเริ่ม (�
 function status(){const n=20-free().length,a=S.asked;return `<section><div class="stat"><div>HP<b>${S.hp}</b></div><div>คำถามปกติ<b>${S.q}</b></div><div>โบนัส<b>${S.b}</b></div></div>
 <p class="mut">ถามแล้ว ${a} ข้อ อีก ${3-a%3} ข้อถึงรอบสุ่มคำใบ้${a<24?` อีก ${6-a%6} ข้อถึงอีเว้นท์พิเศษ`:''}<br>ผิดเดี่ยว ${S.single}/6${a<S.cool?` (พักนับอีก ${S.cool-a} ข้อ)`:''}, ผิดหมด 3 ตัว ${S.triple}/3<br>${S.pend?'รอผู้คุมตอบคำถาม':S.guess?'รอผู้คุมตัดสินคำทาย':'ตาผู้เล่น'}</p>
 ${S.hp<=0?'<h2>HP หมด ผู้เล่นแพ้</h2>':n==20?'<h2>เปิดครบ 20 ผู้เล่นชนะ</h2>':''}
-<ol>${R.map(r=>`<li class="${S.open[r]?'o':''}">${r}. ${S.open[r]?esc(S.open[r]):S.letters[r]?esc(S.letters[r])+'…':''}</li>`).join('')}</ol></section>`}
+</section><section data-t="board"><ol>${R.map(r=>`<li class="${S.open[r]?'o':''}">${r}. ${S.open[r]?esc(S.open[r]):S.letters[r]?esc(S.letters[r])+'…':''}</li>`).join('')}</ol></section>`}
 
 function player(){const over=S.hp<=0||!free().length,busy=over||S.pend||S.guess;let h=mgPlayer();
 h+=box('ถามคำถาม',S.pend?'<p>ส่งแล้ว ยื่นเครื่องให้ผู้คุม</p>':[0,1,2].map(i=>`<div class="row"><span class="mut">คำถามที่ ${i+1}</span>${btn('rndq:'+i,'🎲 สุ่ม')}</div><select data-a="pickq:${i}"><option value="">-- เลือกจากคลัง 60 ข้อ (หรือพิมพ์เอง) --</option>${questionSet.map((x,idx)=>`<option value="${idx}">${idx+1}. ${esc(x.q)}</option>`).join('')}</select>${inp('q'+i,'คำถาม')}${[1,2,3].map(j=>inp(`c${i}${j}`,'ช้อยส์ '+j)).join('')}${sel('t'+i,[['q','ใช้คำถามปกติ'],['b','ใช้โบนัส']])}`).join('')+btn('ask','ส่งคำถาม','m',busy));
@@ -160,17 +169,17 @@ h+=box('ปรับค่าเอง (รางวัลอีเว้นท�
 h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div>`).join(''));return h}
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
-let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1>
-<span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
+let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1><div class="orn">❖ ❖ ❖ ❖ ❖</div>
+<span class="mut">v1.2.0</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
 if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=box('เริ่มเล่น',btn('create','สร้างห้อง (ผู้คุม)','m')+inp('code','รหัสห้อง')+btn('join','เข้าห้อง (ผู้เล่น)'));
-else{h+=`<p>รหัสห้อง <b>${ROOM}</b> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
+else{h+=`<p>รหัสห้อง <b>${ROOM}</b> ${btn('copy','📋 คัดลอก')} คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
 if(!S.ready)h+=view=='c'?setup():'<p>รอผู้คุมตั้งโพย…</p>';
-else h+=status()+(view=='p'?player():control())
+else h+=tabs()+status()+(view=='p'?player():control())
 +box('คำใบ้ที่เปิดแล้ว',S.hints.map(x=>`<div>${esc(x)}</div>`).join('')||'<p class="mut">ยังไม่มีคำใบ้</p>')
 +box('ประวัติถาม-ตอบและคำทาย',[...S.hist].reverse().map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>');
 h+=box('แชท',C.map(c=>`<div><b>${c.w=='c'?'ผู้คุม':'ผู้เล่น'}:</b> ${esc(c.t)}${/^c[123]$/.test(c.s)?`<img src="${c.s}.png" width="72" alt="">`:''}${view=='c'?' '+btn('del:'+c.k,'✕'):''}</div>`).join('')+inp('msg','พิมพ์ข้อความ')+btn('chat','ส่ง')+ctl())}
-a.innerHTML=h;glow();fx();const n=k?a.querySelector(`[data-k="${k}"]`):nt?a.querySelector('[data-note]'):null;if(n){n.focus();try{n.setSelectionRange(at,at)}catch(e){}}}
+a.innerHTML=h;if(ROOM&&S.ready)a.dataset.tab=tab;else delete a.dataset.tab;a.querySelectorAll('input,textarea').forEach(x=>{x.setAttribute('autocomplete','off');x.setAttribute('autocorrect','off');x.setAttribute('autocapitalize','off');x.spellcheck=false});glow();fx();const n=k?a.querySelector(`[data-k="${k}"]`):nt?a.querySelector('[data-note]'):null;if(n){n.focus();try{n.setSelectionRange(at,at)}catch(e){}}}
 
 function enter(code,role){ROOM=code;view=role;S=fresh();C=[];D={};try{localStorage.setItem(K,JSON.stringify({code,role}));NOTE=localStorage.getItem(K+code)||''}catch(e){}
 ref('chat').on('child_added',x=>{const c=x.val();if(live)chatFx(c);C.push({...c,k:x.key});draw()},fail);ref('chat').once('value',()=>live=1);
@@ -243,6 +252,8 @@ const finish=()=>{el.innerHTML=`<div style="font-size:5rem">${g.score>=80?'👑'
 const round=()=>{if(g.n>=15)return finish();const dur=[1600,1100,750][g.n/5|0];goal=12+Math.random()*76;lock=0;t0=performance.now();el.innerHTML=`<h2>รอบ ${g.n+1}/15 (${['ช้า','ปานกลาง','เร็ว'][g.n/5|0]})</h2><div class="bar"><i style="left:${goal}%;width:24%;background:#3b82f655"></i><i style="left:${goal}%;width:8%;background:var(--gold)"></i><i id="nd" style="width:4px;background:var(--ink)"></i></div><p id="res">${g.score} ดาว</p><button class="m" id="tap">กด!</button>`;const nd=$('#nd'),move=t=>{const k=(Math.max(0,t-t0)/dur)%2;pos=(k>1?2-k:k)*100;nd.style.left=pos+'%';raf=requestAnimationFrame(move)};raf=requestAnimationFrame(move);
 $('#tap').onpointerdown=()=>{if(lock)return;lock=1;cancelAnimationFrame(raf);const d=Math.abs(pos-goal),p=d<=4?6:d<=12?3:0;g.score+=p;g.n++;try{localStorage.setItem(key,JSON.stringify(g))}catch(e){}$('#res').textContent=['พลาด +0','ใกล้แล้ว +3','ตรงเป๊ะ +6'][p/3];setTimeout(round,700)}};round()}
 const A={
+tab(k){tab=k;draw()},
+copy(){const no=()=>modal('รหัสห้อง: '+ROOM);navigator.clipboard?navigator.clipboard.writeText(ROOM).then(()=>modal('คัดลอกรหัส '+ROOM+' แล้ว'),no):no()},
 mgopen(){modal('เปิดกล่อง [อ] ให้ผู้เล่น?',()=>act(()=>S.mg={st:'choose',id:Date.now()}))},
 mgmode(m){modal('จ่าย 1 คำถามปกติเพื่อเริ่ม?',()=>send('mgmode',m))},
 mgplay(){startMG()},
@@ -300,4 +311,7 @@ $('#app').addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-
 draw();
 db=firebase.database();
 firebase.auth().onAuthStateChanged(u=>{if(!u)return firebase.auth().signInAnonymously().catch(fail);UID=u.uid;let x;try{x=JSON.parse(localStorage.getItem(K))}catch(e){}if(x)enter(x.code,x.role);else draw()});
+$('#fr').onclick=()=>A.rules();
+try{const t=localStorage.getItem(K+'theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#ft').onclick=()=>{const d=document.documentElement,t=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem(K+'theme',t)}catch(e){}};
 </script></body></html>
