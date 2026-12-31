@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ท้องพระโรง Cerydra: เกมทายตัว</title>
+<title><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1>
+</title>
 <meta name="claude:search" content="เกมทายตัวละครและอันดับ 20 ช่อง เล่นสองคนบนมือถือเครื่องเดียว สลับหน้าผู้เล่นกับผู้คุม มีคำถามสามช้อยส์ พลังชีวิต คำใบ้สุ่ม และแชท ธีมน้ำเงินฟ้าลายกระดานหมากรุก">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -152,7 +153,8 @@ h+=box('ปรับค่าเอง (รางวัลอีเว้นท�
 h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div>`).join(''));return h}
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
-let h=`<header><h1>ท้องพระโรง Cerydra</h1><span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
+let h=`<header><h1>♟️ THE IMPERATOR'S THRONE ♟️<br><span style="font-size:0.62em;letter-spacing:2px">COURT OF ETERNAL LAW</span></h1>
+<span class="mut">v1.1.0.7</span> ${btn('rules','📖 กติกา')}</header>`+(err?`<p>${esc(err)}</p>`:'');
 if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=box('เริ่มเล่น',btn('create','สร้างห้อง (ผู้คุม)','m')+inp('code','รหัสห้อง')+btn('join','เข้าห้อง (ผู้เล่น)'));
 else{h+=`<p>รหัสห้อง <b>${ROOM}</b> คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
