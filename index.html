@@ -73,81 +73,94 @@ main{padding-bottom:130px}
 #act{display:none;position:fixed;inset:0;z-index:2;place-items:center;background:#000b;padding:20px}#act>div{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;max-width:360px}#act button{width:100%}
 #roll{display:none;position:fixed;inset:0;z-index:4;place-content:center;justify-items:center;background:#000a;color:#fff;pointer-events:all}#roll div{width:150px;height:150px;border:6px solid #ef4444;display:grid;place-items:center;font:700 5rem Trirong,serif;color:#ef4444;background:#000}
 .roll-corner{position:fixed;top:14px;right:14px;z-index:85;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center;min-width:165px;pointer-events:none}
-.roll-corner .num{font-size:32px;font-weight:800;color:var(--gold);line-height:1.1}</style></head><body><main id="app"></main><div id="gal"></div><div id="wheel"></div><div id="toast" role="status"></div><div id="act"></div><div id="roll"></div><div id="modal"><div></div></div><div id="mg"></div><div id="glow"></div><div id="pop"></div><div id="dust"></div><div id="fab"><button id="fh" title="คำใบ้ที่เปิดแล้ว">💡</button><button id="fg" aria-label="คลังตัวละคร">☰</button><button id="fr" aria-label="กติกา">📖</button><button id="ft" aria-label="สลับโหมดสว่างมืด">🌓</button></div>
+.roll-corner .num{font-size:32px;font-weight:800;color:var(--gold);line-height:1.1}
+/* AUTOMATION / PLAYER-FACING RESULTS */
+.reward-card{border:1px solid var(--gold);border-radius:14px;padding:12px;background:linear-gradient(135deg,rgba(29,78,216,.16),rgba(14,165,233,.08));}
+.reward-card h3{margin:0 0 6px;color:var(--gold);font-family:Trirong,serif}
+.reward-card .prize{font-size:1.35rem;font-weight:700;color:var(--ice)}
+.answer-result{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.answer-result .correct{color:#16a34a;font-weight:700}
+.mg-layout{width:min(94vw,760px);display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:stretch}
+.mg-main{min-width:0;display:flex;flex-direction:column;gap:10px}
+.mg-side-clock{border:2px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;min-width:0}
+.mg-side-clock strong{font:700 clamp(1.2rem,4vw,2rem) Trirong,serif;color:var(--gold);text-align:center;overflow-wrap:anywhere}
+.mg-side-clock small{font-size:.75rem;color:var(--mut);text-align:center}
+@media(max-width:520px){.mg-layout{grid-template-columns:minmax(0,1fr) 74px;gap:7px}.mg-side-clock{padding:6px}.mg-side-clock small{font-size:.65rem}}
+</style></head><body><main id="app"></main><div id="gal"></div><div id="wheel"></div><div id="toast" role="status"></div><div id="act"></div><div id="roll"></div><div id="modal"><div></div></div><div id="mg"></div><div id="glow"></div><div id="pop"></div><div id="dust"></div><div id="fab"><button id="fh" title="คำใบ้ที่เปิดแล้ว">💡</button><button id="fg" aria-label="คลังตัวละคร">☰</button><button id="fr" aria-label="กติกา">📖</button><button id="ft" aria-label="สลับโหมดสว่างมืด">🌓</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyCRBCbZUYdDKuAdUJQln4eSF_xJs8UZk1A",authDomain:"mind-game-b50d2.firebaseapp.com",databaseURL:"https://mind-game-b50d2-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"mind-game-b50d2",appId:"1:700085344225:web:430e98b0fe1bddf0b524a0"});
 const questionSet = [
-  { q: "เข้าตู้กาชาช่วงเวอร์ชันไหน?", c: ["1.x - 2.x", "3.x - 4.x", "5.x / ยังไม่เข้า"] },
-  { q: "สังกัดกลุ่มใหญ่ฝั่งไหน?", c: ["Amphoreus / Xianzhou", "IPC / นักล่าฯ / อัจฉริยะ", "อื่นๆ / ไร้สังกัด"] },
-  { q: "ใช้ธาตุอะไรในการต่อสู้?", c: ["กายภาพ / ไฟ / ลม", "น้ำแข็ง / สายฟ้า", "ควอนตัม / จินตภาพ"] },
-  { q: "เดินบนพาทสายไหน?", c: ["ทำลายล้าง / ล่าฯ / ปัญญา", "ประสาน / ลบล้าง / อนุรักษ์", "ความทรงจำ / ปิติสุข"] },
-  { q: "ตำแหน่งหลักในทีมคืออะไร?", c: ["ตัวดาเมจหลัก", "ซัพพอร์ต / ฮีล / โล่", "เล่นได้หลายสาย"] },
-  { q: "มีส่วนเกี่ยวข้องกับดาวไหน?", c: ["Amphoreus / Penacony", "Xianzhou / Belobog", "ที่อื่น / ไม่ระบุ"] },
-  { q: "เผ่าพันธุ์ที่แท้จริงคืออะไร?", c: ["มนุษย์ธรรมดา", "เผ่าอายุยืน / เทพ", "หุ่น / สิ่งมีชีวิตเทียม"] },
-  { q: "ระดับตัวตนในจักรวาล?", c: ["คนธรรมดา / ยอดฝีมือ", "Emanator / เทพดารา", "เป็นความลับ"] },
-  { q: "สถานะร่างแยกในเกม?", c: ["มีร่าง SP แยก", "เปลี่ยนพาทในตัวได้", "มีแค่ร่างเดียว"] },
-  { q: "เคยอยู่ฝั่งตรงข้ามตัวเอกไหม?", c: ["เคยเป็นบอส / ศัตรู", "เป็นมิตรตลอด", "ก้ำกึ่ง / ระบุยาก"] },
-  { q: "เพศของตัวละครนี้?", c: ["ผู้หญิง", "ผู้ชาย", "ไม่ระบุเพศ"] },
-  { q: "ตำแหน่งทางสังคมใหญ่แค่ไหน?", c: ["ผู้นำ / ผู้ปกครอง", "สมาชิก / คนทำงาน", "พเนจร / ไร้ตำแหน่ง"] },
-  { q: "รูปแบบการทำดาเมจหลัก?", c: ["ตีตรงๆ / เบิร์สแรง", "ตีต่อเนื่อง / แปะพิษ", "ไม่เน้นทำดาเมจ"] },
-  { q: "สังกัดขบวนรถไฟหรือนักล่าฯ?", c: ["Astral Express", "นักล่า Stellaron", "ไม่ใช่ทั้งคู่"] },
-  { q: "สังกัดองค์กรสายทุนหรือวิจัย?", c: ["องค์กร IPC", "สมาคมอัจฉริยะ", "ไม่ใช่ทั้งคู่"] },
-  { q: "เกี่ยวข้องกับคณะละครสวมหน้ากาก?", c: ["เป็นสมาชิกโดยตรง", "เคยร่วมมือ / เกี่ยวข้อง", "ไม่เกี่ยวเลย"] },
-  { q: "เป็นกลุ่มผู้สืบสายโลหิตทองคำ?", c: ["ใช่เลย", "อยู่ Amphoreus แต่ไม่ใช่", "ไม่เกี่ยวเลย"] },
-  { q: "Top 5 มีตัวดาวเดียวกันติดกันไหม?", c: ["มีติดกัน", "มีแต่ไม่ติด", "ไม่มีเลย"] },
-  { q: "ยุค 1.x กับ 2.x เกินครึ่งโพยป่ะ?", c: ["เกินครึ่ง", "ไม่ถึงครึ่ง", "เท่ากันเป๊ะ"] },
-  { q: "อันดับ 1 กับ 20 อยู่ฝ่ายเดียวกันไหม?", c: ["ฝ่ายเดียวกัน", "คนละขั้ว", "ไม่ชัดเจน"] },
-  { q: "โซนบน (1-10) มีผู้ชายกี่ตัว?", c: ["0 - 1 ตัว", "2 - 3 ตัว", "4 ตัวขึ้นไป"] },
-  { q: "ตัวที่ยังไม่เข้าตู้ อยู่โซนไหนเยอะ?", c: ["โซนบน (1-10)", "โซนล่าง (11-20)", "กระจายเท่าๆ กัน"] },
-  { q: "Top 3 มีพาทซ้ำกันบ้างไหม?", c: ["ซ้ำกันครบ 3", "ซ้ำกัน 2 ตัว", "ไม่ซ้ำเลย"] },
-  { q: "อันดับคี่ใน Top 10 เน้นสายไหน?", c: ["สายดาเมจหลัก", "สายซัพพอร์ต / อื่นๆ", "ปนกันมั่ว"] },
-  { q: "มีตัวร่างแยกยืนติดกันในโพยไหม?", c: ["ยืนติดกันเป๊ะ", "อยู่ห่างกัน", "ไม่มีร่างแยก"] },
-  { q: "สายซัพพอร์ตกระจุกอยู่โซนไหน?", c: ["โซนบน (1-10)", "โซนล่าง (11-20)", "พอๆ กัน"] },
-  { q: "อันดับ 10 กับ 11 ใช้ธาตุเดียวกันไหม?", c: ["ธาตุเดียวกัน", "คนละธาตุ", "บอกไม่ได้"] },
-  { q: "5 อันดับท้ายมีระดับผู้นำอยู่ด้วยป่ะ?", c: ["มีหลายคน", "มีแค่คนเดียว", "ไม่มีเลย"] },
-  { q: "ตัวละครยุค 1.x รอดเข้า Top 5 ไหม?", c: ["รอดเข้าวิน", "หลุดไปโซนกลาง", "ร่วงไปท้ายตาราง"] },
-  { q: "อันดับ 1 กับ 2 จัดทีมคู่กันได้ป่ะ?", c: ["เข้าขากันสุดๆ", "พอถูไถได้", "คนละทางเลย"] },
-  { q: "ชาว Amphoreus กระจุกอยู่ช่วงไหน?", c: ["หัวตาราง (1-7)", "กลางตาราง (8-14)", "ท้ายตาราง (15-20)"] },
-  { q: "โซนล่าง (11-20) มีเทพดาราปนอยู่ป่ะ?", c: ["มีแน่นอน", "ไม่มีเลย", "ระบุไม่ได้"] },
-  { q: "ในโพยมีตัวละครจากดาวเดียวกันติดกันไหม?", c: ["ติดกันเพียบ", "มีแค่คู่เดียว", "ไม่ติดกันเลย"] },
-  { q: "อันดับ 1 กับ 10 ตัวไหนเข้าตู้ก่อน?", c: ["อันดับ 1 มาก่อน", "อันดับ 10 มาก่อน", "เข้าพร้อม / ยังไม่เข้า"] },
-  { q: "Top 10 มีตัวสายตีต่อเนื่องกี่ตัว?", c: ["0 - 2 ตัว", "3 - 4 ตัว", "5 ตัวขึ้นไป"] },
-  { q: "เคยปิดบังตัวตนจริงไหม?", c: ["เคยเนียน", "เปิดเผยตรงๆ", "ก้ำกึ่ง / ระบุยาก"] },
-  { q: "สเกลพลังในเนื้อเรื่องระดับไหน?", c: ["ทำลายดาว / ระดับเทพ", "ยอดฝีมือระดับเมือง", "เน้นสมอง / ไม่เน้นสู้"] },
-  { q: "ชีวิตมีปมเกี่ยวกับเรื่องอะไร?", c: ["ความตาย / คำสาป", "ความฝัน / ความทรงจำ", "ไม่มีปมพวกนี้"] },
-  { q: "เคยตกอยู่ในสภาพปางตายหรือหลับใหล?", c: ["เคยเฉียดตาย / หลับยาว", "รอดปลอดภัยตลอด", "เป็นความลับ"] },
-  { q: "แบกรับชะตากรรมระดับไหน?", c: ["แบกโลก / กอบกู้ดาว", "ทำเพื่อองค์กร / กลุ่ม", "ทำเพื่อตัวเองล้วนๆ"] },
-  { q: "เคยผ่านการทดลองหรือดัดแปลงไหม?", c: ["เคยโดนเต็มๆ", "เป็นคนทดลองเอง", "ไม่เกี่ยวเลย"] },
-  { q: "ชื่อที่ใช้เรียกในเกมคือชื่ออะไร?", c: ["ชื่อจริงแท้ๆ", "ฉายา / ชื่อปลอม", "ไม่รู้ชื่อจริง"] },
-  { q: "นิสัยและพฤติกรรมเป็นแนวไหน?", c: ["ปั่นประสาท / คาดเดายาก", "สุขุม / จริงจัง", "ก้ำกึ่ง / แล้วแต่อารมณ์"] },
-  { q: "ระดับความฉลาดและอีโก้?", c: ["อัจฉริยะ / อีโก้สูง", "ฉลาดแกมโกง", "สายลุย / ซื่อตรง"] },
-  { q: "ความสัมพันธ์กับตัวอื่นในโพยนี้?", c: ["สนิท / ผูกพันลึกซึ้ง", "รู้จักผิวเผิน / ศัตรู", "ไม่เคยเจอกันเลย"] },
-  { q: "ความอันตรายต่อคนรอบข้าง?", c: ["อันตรายสุดขีด", "ปลอดภัยไว้ใจได้", "ขึ้นอยู่กับผลประโยชน์"] },
-  { q: "เรื่องดวงและการพนันเป็นไง?", c: ["เซียนพนัน / ดวงโกง", "ดวงซวย / ชีวิตรันทด", "ไม่พึ่งดวง"] },
-  { q: "อายุขัยเมื่อเทียบกับคนทั่วไป?", c: ["อายุยืนผิดมนุษย์", "อายุขัยปกติ", "ไม่ทราบแน่ชัด"] },
-  { q: "เคยเสียสละตัวเองเพื่อคนอื่นไหม?", c: ["เคยทำเต็มที่", "ไม่เคยเลย", "ทำไปเพราะมีแผน"] },
-  { q: "ชื่อเสียงในระดับจักรวาล?", c: ["ดังกระฉ่อน / ค่าหัวสูง", "ดังเฉพาะในดาวตัวเอง", "ลึกลับ / ไร้ตัวตน"] },
-  { q: "สไตล์การทำงานในเนื้อเรื่อง?", c: ["ฉายเดี่ยวลุยเอง", "ทำงานเป็นทีม / สั่งการ", "แล้วแต่สถานการณ์"] },
-  { q: "ความลับในเนื้อเรื่องที่ยังไม่เฉลย?", c: ["ปริศนาเพียบ", "เฉลยเกือบหมดแล้ว", "ไม่มีอะไรซับซ้อน"] },
-  { q: "ถ้าเจอกันในชีวิตจริงจะรอดไหม?", c: ["ตายไม่รู้ตัว", "คุยรู้เรื่อง / ใจดี", "โดนหลอกหมดตัว"] },
-  { q: "แรงจูงใจหลักในการเคลื่อนไหว?", c: ["อุดมการณ์ / หน้าที่", "ความสนุก / ความอยากรู้", "เงินตรา / ผลประโยชน์"] },
-  { q: "สภาพจิตใจของตัวละครนี้?", c: ["บอบช้ำ / มีบาดแผล", "มั่นคง / แข็งแกร่ง", "เพี้ยน / อ่านใจไม่ออก"] },
-  { q: "บทบาทในเนื้อเรื่องหลักเด่นแค่ไหน?", c: ["ตัวเดินเรื่องหลัก", "ตัวละครสมทบสำคัญ", "โผล่มาน้อย / ยังไม่ออก"] },
-  { q: "ความสามารถพิเศษนอกเหนือการต่อสู้?", c: ["วางแผน / เจรจา", "วิจัย / ประดิษฐ์", "ไม่มี / เน้นพลังล้วน"] },
-  { q: "ทัศนคติที่มีต่อพวกตัวเอก?", c: ["เป็นมิตร / คอยช่วย", "ระแวง / ใช้ประโยชน์", "ยังไม่เคยเจอกัน"] },
-  { q: "จุดจบหรือชะตากรรมปัจจุบัน?", c: ["ยังเคลื่อนไหวอยู่", "หายสาบสูญ / ถูกผนึก", "ยังไม่ปรากฏตัว"] },
-  { q: "ภาพลักษณ์ภายนอกกับนิสัยจริง?", c: ["ตรงข้ามกันสุดขั้ว", "ตรงปกทุกอย่าง", "ซับซ้อนเกินคาดเดา"] }
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Fire / Lightning","Ice / Wind / ยังไม่ประกาศ","Quantum / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum / ยังไม่ประกาศ","Fire / Ice","Lightning / Wind / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Fire","Ice / Lightning / Wind","Quantum / Imaginary / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Wind / ยังไม่ประกาศ","Fire / Quantum","Ice / Lightning / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice / Imaginary / ยังไม่ประกาศ","Lightning / Quantum","Fire / Wind"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice","Fire / Quantum","Lightning / Wind / Imaginary / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning / Imaginary","Wind / Quantum / ยังไม่ประกาศ","Fire / Ice"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice / Lightning","Quantum / Imaginary","Fire / Wind / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice / Imaginary / ยังไม่ประกาศ","Fire / Lightning / Wind","Quantum"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum / ยังไม่ประกาศ","Fire / Imaginary","Ice / Lightning / Wind"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum","Fire / Lightning / ยังไม่ประกาศ","Ice / Wind / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning","Ice / Wind / Imaginary / ยังไม่ประกาศ","Fire / Quantum"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Fire / ยังไม่ประกาศ","Wind / Quantum","Ice / Lightning / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum","Fire / Lightning","Ice / Wind / Imaginary / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum","Fire / Imaginary / ยังไม่ประกาศ","Ice / Lightning / Wind"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning / Wind / ยังไม่ประกาศ","Fire / Ice","Quantum / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice / Imaginary / ยังไม่ประกาศ","Quantum","Fire / Lightning / Wind"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning / Wind","Fire / Ice / Imaginary","Quantum / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Quantum / ยังไม่ประกาศ","Fire / Lightning","Ice / Wind / Imaginary"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Ice / Lightning","Fire / Wind","Quantum / Imaginary / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning","Fire / Ice / Imaginary / ยังไม่ประกาศ","Wind / Quantum"]},
+{q:"[เลือก 1] ตัวละครนี้มีธาตุใด",c:["Physical / Lightning / Imaginary","Fire / Wind / ยังไม่ประกาศ","Ice / Quantum"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Nihility","Hunt / Erudition / Remembrance / Finality","Preservation / Harmony / Abundance / Elation / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Harmony / Finality / ยังไม่ประกาศ","Hunt / Erudition / Remembrance","Nihility / Abundance / Elation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Abundance / Elation / ยังไม่ประกาศ","Nihility / Preservation / Harmony","Hunt / Erudition / Remembrance / Finality"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Harmony / ยังไม่ประกาศ","Nihility / Abundance / Elation / Finality","Hunt / Erudition / Remembrance"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Harmony","Hunt / Erudition / Remembrance / ยังไม่ประกาศ","Nihility / Abundance / Elation / Finality"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Abundance / Elation","Erudition / Harmony / Remembrance / Finality / ยังไม่ประกาศ","Hunt / Nihility / Preservation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Elation / Finality / ยังไม่ประกาศ","Erudition / Harmony / Remembrance","Hunt / Nihility / Abundance"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Elation","Nihility / Harmony / Abundance / Finality","Hunt / Erudition / Remembrance / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Harmony / ยังไม่ประกาศ","Hunt / Erudition / Remembrance","Nihility / Abundance / Elation / Finality"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Harmony / Abundance / Finality","Erudition / Remembrance / Elation / ยังไม่ประกาศ","Hunt / Nihility / Preservation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Abundance / Finality","Nihility / Preservation / Harmony","Erudition / Remembrance / Elation / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Preservation / Finality / ยังไม่ประกาศ","Nihility / Harmony / Abundance","Erudition / Remembrance / Elation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Abundance / Elation / ยังไม่ประกาศ","Erudition / Harmony / Remembrance / Finality","Hunt / Nihility / Preservation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Abundance / Finality","Erudition / Remembrance / Elation","Nihility / Preservation / Harmony / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Preservation","Nihility / Harmony / Abundance / Finality / ยังไม่ประกาศ","Erudition / Remembrance / Elation"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Nihility","Preservation / Harmony / Abundance / Elation / ยังไม่ประกาศ","Hunt / Erudition / Remembrance / Finality"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Abundance","Erudition / Harmony / Remembrance / Finality","Nihility / Preservation / Elation / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Hunt / Abundance / Finality / ยังไม่ประกาศ","Nihility / Preservation / Elation","Erudition / Harmony / Remembrance"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Nihility / Finality / ยังไม่ประกาศ","Hunt / Preservation / Abundance / Elation","Erudition / Harmony / Remembrance"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Nihility","Hunt / Preservation / Abundance / Elation","Erudition / Harmony / Remembrance / Finality / ยังไม่ประกาศ"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Harmony / Finality","Erudition / Remembrance / Elation / ยังไม่ประกาศ","Hunt / Nihility / Abundance"]},
+{q:"[เลือก 1] ตัวละครนี้มี Path ใด",c:["Destruction / Preservation / Elation / Finality","Erudition / Harmony / Remembrance / ยังไม่ประกาศ","Hunt / Nihility / Abundance"]},
+{q:"[เลือก 1] ตัวละครนี้ออกในเวอร์ชันใด",c:["เวอร์ชัน 1.x","เวอร์ชัน 2.x / เวอร์ชัน 3.x","เวอร์ชัน 4.x / เวอร์ชัน 5.x / ไม่ระบุ"]},
+{q:"[เลือก 1] ตัวละครนี้ออกในเวอร์ชันใด",c:["เวอร์ชัน 1.x / เวอร์ชัน 5.x","เวอร์ชัน 2.x / เวอร์ชัน 4.x","เวอร์ชัน 3.x / ไม่ระบุ"]},
+{q:"[เลือก 1] ตัวละครนี้ออกในเวอร์ชันใด",c:["เวอร์ชัน 3.x","เวอร์ชัน 1.x / ไม่ระบุ","เวอร์ชัน 2.x / เวอร์ชัน 4.x / เวอร์ชัน 5.x"]},
+{q:"[เลือก 1] ตัวละครนี้ออกในเวอร์ชันใด",c:["เวอร์ชัน 4.x / เวอร์ชัน 2.x","เวอร์ชัน 3.x / เวอร์ชัน 5.x","เวอร์ชัน 1.x / ไม่ระบุ"]},
+{q:"[เลือก 1] ตัวอักษรแรกของชื่อภาษาอังกฤษ",c:["A–D","E–N","O–Z"]},
+{q:"[เลือก 1] ตัวอักษรแรกของชื่อภาษาอังกฤษ",c:["A–E","F–O","P–Z"]},
+{q:"[เลือก 1] ตัวอักษรแรกของชื่อภาษาอังกฤษ",c:["A–C","D–M","N–Z"]},
+{q:"[เลือก 1] ตัวอักษรแรกของชื่อภาษาอังกฤษ",c:["A–F","G–O","P–Z"]},
+{q:"[เลือก 1] ตัวอักษรแรกของชื่อภาษาอังกฤษ",c:["A–D","E–M","N–Z"]},
+{q:"[เลือก 1] ความยาวชื่อภาษาอังกฤษ (นับรวมเว้นวรรค)",c:["ไม่เกิน 5 ตัวอักษร","6–8 ตัวอักษร","9 ตัวอักษรขึ้นไป"]},
+{q:"[เลือก 1] ความยาวชื่อภาษาอังกฤษ (นับรวมเว้นวรรค)",c:["ไม่เกิน 6 ตัวอักษร","7–8 ตัวอักษร","9 ตัวอักษรขึ้นไป"]},
+{q:"[เลือก 1] ความยาวชื่อภาษาอังกฤษ (นับรวมเว้นวรรค)",c:["ไม่เกิน 6 ตัวอักษร","7–9 ตัวอักษร","10 ตัวอักษรขึ้นไป"]},
+{q:"[เลือก 1] ตัวอักษรตัวสุดท้ายของชื่อภาษาอังกฤษ",c:["a หรือ e","y n r s (ตัวใดตัวหนึ่ง)","ตัวอักษรอื่น"]},
+{q:"[เลือก 1] ตัวอักษรตัวสุดท้ายของชื่อภาษาอังกฤษ",c:["a หรือ e","n r (ตัวใดตัวหนึ่ง)","ตัวอักษรอื่น"]},
+{q:"[เลือก 1] ตัวอักษรตัวสุดท้ายของชื่อภาษาอังกฤษ",c:["a หรือ e","n s r (ตัวใดตัวหนึ่ง)","ตัวอักษรอื่น"]},
+{q:"[เลือก 1] ตัวอักษรตัวสุดท้ายของชื่อภาษาอังกฤษ",c:["a หรือ e","l n r (ตัวใดตัวหนึ่ง)","ตัวอักษรอื่น"]}
 ];
 
 const K='cerydra-v2',$=s=>document.querySelector(s),R=[...Array(20)].map((_,i)=>i+1);
-const fresh=()=>({ready:0,sheet:[],open:{},hp:30,q:45,b:0,asked:0,single:0,cool:0,triple:0,win:0,swaps:0,paid:0,reset:0,r2:0,r2req:0,wait:0,actDue:0,roll:null,actStep:null,payDue:0,act:null,actFrom:0,stack:0,force:0,ev:null,evDue:0,spDone:0,sec:null,secOn:0,secRe:0,wheel:null,pick:0,mg:null,tm:null,bu:0,qc:0,qlock:0,used:{},letters:{},hints:[],due:0,pend:null,guess:null,hist:[],tried:{},log:'',can:{},u:[]});
+const fresh=()=>({ready:0,sheet:[],open:{},hp:30,q:45,b:0,asked:0,single:0,cool:0,triple:0,win:0,swaps:0,paid:0,reset:0,r2:0,r2req:0,wait:0,actDue:0,roll:null,actStep:null,payDue:0,act:null,actFrom:0,stack:0,force:0,ev:null,evDue:0,spDone:0,sec:null,secOn:0,secRe:0,wheel:null,pick:0,mg:null,tm:null,bu:0,qc:0,qlock:0,used:{},letters:{},hints:[],due:0,pend:null,guess:null,hist:[],tried:{},log:'',can:{},rewardNotice:null,lastGuessResult:null,u:[]});
 let S=fresh(),view='p',D={},err='',ROOM='',UID='',C=[],NOTE='',db;
 const ref=p=>db.ref('rooms/'+ROOM+'/'+p);
 const fail=e=>{err='เชื่อมต่อไม่สำเร็จ: '+e.message;draw()};
-function save(){if(view!='c')return;const{u,sheet,used,log,...p}=S;p.can={paid:free().some(r=>S.sheet.length&&cards(r).length),r2:!!(S.sheet.length&&cards(2).length)};ref('secret').set(JSON.stringify(S)).catch(fail);ref('pub').set(JSON.stringify(p)).catch(fail)}
+function save(){if(view!='c')return Promise.resolve();const{u,sheet,used,log,...p}=S;p.can={paid:free().some(r=>S.sheet.length&&cards(r).length),r2:!!(S.sheet.length&&cards(2).length)};return db.ref('rooms/'+ROOM).update({secret:JSON.stringify(S),pub:JSON.stringify(p)}).catch(fail)}
 const send=(t,d=null)=>ref('inbox').push(JSON.stringify({t,d})).catch(fail);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function act(f){const pay=()=>{if(S.payDue&&!S.mg&&!S.pick&&!S.actStep){S.b+=S.stack;S.stack=0;S.payDue=0}};const{u,...now}=S;const prev=JSON.stringify(now);f();pay();S.q=Math.min(45,S.q);S.b=Math.min(50,S.b);S.hp=Math.max(0,Math.min(30,S.hp));S.u.push(prev);if(S.u.length>10)S.u.shift();save();draw()}
@@ -170,7 +183,9 @@ function status(){const n=20-free().length,a=S.asked;return `<section><div class
 ${S.hp<=0?'<h2>HP หมด ผู้เล่นแพ้</h2>':n==20?'<h2>เปิดครบ 20 ผู้เล่นชนะ</h2>':''}
 </section><section data-t="board"><ol>${R.map(r=>`<li class="${S.open[r]?'o':''}">${r}. ${S.open[r]?esc(S.open[r]):S.letters[r]?esc(S.letters[r])+'…':''}</li>`).join('')}</ol></section>`}
 
-function player(){const over=S.hp<=0||!free().length,busy=over||S.pend||S.guess||S.ev||S.act||S.actStep||S.roll;let h=evBox()+pickBox()+mgPlayer();
+function rewardBox(){const r=S.rewardNotice;if(!r)return '';return box('รางวัลจากมินิเกม [อ]',`<div class="reward-card"><h3>👑 ${esc(r.title||'ได้รับรางวัลแล้ว')}</h3><p>คะแนน: <b>${r.score}/90</b></p><p class="prize">${esc(r.prize||'')}</p><p>${esc(r.detail||'')}</p>${r.pending?'<p class="mut">เลือกอันดับที่ต้องการเฉลยด้านล่างเพื่อรับรางวัลให้ครบ</p>':btn('rewardSeen','รับทราบ','m')}</div>`) }
+function guessResultBox(){const r=S.lastGuessResult;if(!r)return '';return box('ผลการทายล่าสุด',`<div class="answer-result">${r.correct&&r.correct.length?'<p class="correct">ตอบถูก:</p>'+r.correct.map(x=>`<p>อันดับ ${x.r}: <b>${esc(x.n)}</b></p>`).join(''):'<p class="mut">รอบล่าสุดยังไม่มีตัวละครที่ทายถูก</p>'}${r.wrong&&r.wrong.length?`<p class="mut">อันดับที่ทายไม่ถูก: ${r.wrong.join(', ')}</p>`:''}</div>`) }
+function player(){const over=S.hp<=0||!free().length,busy=over||S.pend||S.guess||S.ev||S.act||S.actStep||S.roll;let h=rewardBox()+guessResultBox()+evBox()+pickBox()+mgPlayer();
 h+=box('ถามคำถาม',S.pend?'<p>ส่งแล้ว ยื่นเครื่องให้ผู้คุม</p>':[0,1,2].map(i=>`<div class="row"><span class="mut">คำถามที่ ${i+1}</span>${btn('rndq:'+i,'🎲 สุ่ม')}</div><select data-a="pickq:${i}"><option value="">-- เลือกจากคลัง 60 ข้อ (หรือพิมพ์เอง) --</option>${questionSet.map((x,idx)=>`<option value="${idx}">${idx+1}. ${esc(x.q)}</option>`).join('')}</select>${qbox(i)}${[1,2,3].map(j=>inp(`c${i}${j}`,'ช้อยส์ '+j)).join('')}${sel('t'+i,[['q','ใช้คำถามปกติ'],['b','ใช้โบนัส']])}`).join('')+btn('ask','ส่งคำถาม','m',busy));
 
 
@@ -179,13 +194,13 @@ h+=box('ทายตัวละคร',S.guess?'<p>ส่งคำทายแ�
 h+=box('ร้านแลกของ',btn('buyq','1 HP ซื้อคำถามปกติ','',over||S.hp<2||S.q>=45)+btn('buyb','1 HP ซื้อโบนัส','',over||S.hp<2||S.b>=50)+btn('b2q','1 โบนัสเป็นคำถามปกติ','',over||!S.b||S.q>=45)+btn('q2hp',`1 คำถามเป็น 1 HP (เหลือ ${5-swapsUsed()})`,'',over||!S.q||S.hp>=30||swapsUsed()>=5)+btn('paid',`5 HP สุ่มคำใบ้และอักษร (เหลือ ${5-S.paid})`,'',over||S.hp<6||S.paid>=5||!S.can.paid)+btn('r2',`4 HP ใบ้อันดับ 2 (เหลือ ${3-S.r2})`,'',over||S.hp<5||S.r2>=3||S.r2req||S.open[2]||!S.can.r2));
 h+=elim();if(S.secOn&&!S.secRe)h+=box('ร้าน: ซีเคร็ต',btn('evre','10 HP เรียกอีเวนต์ซีเคร็ตอีกครั้ง','',over||S.ev||S.pend||S.guess||S.hp<11));h+=box('กระดาษจดส่วนตัว',`<textarea data-note rows="4">${esc(NOTE)}</textarea>`);return h}
 
-function control(){let h=(S.ev?box('อีเวนต์กำลังเปิด',`<p>อันดับ ${S.ev.ranks.join(', ')} ระบบจะตรวจเอง</p>`+btn('evskip','ข้ามอีเวนต์')):'')+mgControl()+box('จับเวลาอีเวนต์/ซีเคร็ต',btn('tm:start','⏱️ 60วิ เริ่ม','m')+btn('tm:stop','หยุด')+btn('tm:reset','รีเซ็ต'));
+function control(){let h=(S.ev?box('อีเวนต์กำลังเปิด',`<p>อันดับ ${S.ev.ranks.join(', ')}</p>`+btn('evskip','ข้ามอีเวนต์')):'')+mgControl();
+if(S.tm)h+=box('ตัวจับเวลาอีเวนต์',`<p class="tm">${cd(S.tm.end,S.tm.left)}</p>`);
 h+=box('ชดเชย ?',S.qlock?`ครบ 6/6 ระงับอยู่ อีก ${Math.max(0,S.qlock-S.asked)} คำถามปกติ`:`ใช้แล้ว ${S.qc}/6`);
 if(S.pend)h+=box('ตอบคำถาม',S.pend.map((x,i)=>`<p><b>${esc(x.q)}</b><br>1) ${esc(x.c[0])}<br>2) ${esc(x.c[1])}<br>3) ${esc(x.c[2])}</p>`+['1','2','3','+','-','?'].map(v=>btn(`mark:${i}:${v}`,v,D['a'+i]==v?'on':'')).join('')+(D['a'+i]=='?'?inp('why'+i,'เหตุผลสั้นๆ (ถ้ามี)'):'')).join('')+'<br>'+btn('answer','ส่งคำตอบ','m'));
 if(S.guess)h+=box('ตัดสินคำทาย',S.guess.map((g,i)=>`<p>อันดับ ${g.r}: ทายว่า <b>${esc(g.n)}</b><br><span class="mut">โพย: ${esc(S.sheet[g.r-1].n)}</span></p>${btn(`j:${i}:1`,'ถูก',D['j'+i]===1?'on':'')}${btn(`j:${i}:0`,'ผิด',D['j'+i]===0?'on':'')}`).join('')+'<br>'+btn('bm','โหมด [บ]: '+(D.bm?'เปิด':'ปิด'),D.bm?'on':'')+btn('judge','ยืนยันผลตัดสิน','m'));
 if(S.r2req)h+=box('ผู้เล่นขอใบ้อันดับ 2 (เลือกใบ)',cards(2).map(i=>btn('pick:'+i,esc(S.sheet[1].h[i]))).join(''));
-h+=box('สุ่ม',btn('hint',`สุ่มคำใบ้ 1/3 (ค้าง ${S.due} รอบ)`,'m',!S.due)+btn('rng:act','กิจกรรมลับ 1/2')+btn('rng:mini','มินิเกม 1/3')+btn('rng:w1','กงล้อชุด 1')+btn('rng:w2','กงล้อชุด 2')+btn('mgopen','เปิดกล่อง [อ]','',!!S.mg)+`<p><b>${esc(S.log)}</b></p>`);
-h+=box('ปรับค่าเอง (รางวัลอีเว้นท์และมินิเกม)',['hp:HP','q:คำถาม','b:โบนัส'].map(x=>{const[k,t]=x.split(':');return `<div class="row">${t} ${btn(`adj:${k}:-1`,'−1')}${btn(`adj:${k}:1`,'+1')}</div>`}).join('')+btn('ev6','+6 อีเวนต์')+btn('ev12','+12 ซีเคร็ต')+btn('undo','ย้อนกลับ 1 ขั้น','',!S.u.length)+btn('new','เริ่มเกมใหม่'));
+h+=box('ระบบควบคุม',btn('undo','ย้อนกลับ 1 ขั้น','',!S.u.length)+btn('new','เริ่มเกมใหม่'));
 h+=box('โพย',S.sheet.map((s,i)=>`<div class="mut">${i+1}. ${esc(s.n)}</div>`).join(''));return h}
 
 function draw(){const a=$('#app'),F=document.activeElement,k=F&&F.dataset.k,at=k&&F.selectionStart,nt=F&&F.hasAttribute&&F.hasAttribute('data-note');
@@ -213,8 +228,10 @@ ref('player').on('value',x=>{if(x.val()!=UID){forget();modal('ที่นั่
 let was=false;
 function tick(){if(!ROOM||!S.ready){$('#roll').style.display='none';return}const R0=S.roll,left=R0?Math.ceil((R0.end-now())/1000):0,el=$('#roll');el.className='roll-corner';el.style.display=left>0?'block':'none';if(left>0)el.innerHTML=`<div class="num">${Math.min(5,left)}</div><p style="margin:4px 0 0;font-size:12px">${R0.k=='hint'?'สุ่มคำใบ้':'สุ่มกิจกรรม / Stack'}</p>`;
 if(view!='c')return;if(expired()!=was){was=!!expired();draw()}
+const blocked=!!(S.act||S.actStep||S.ev||S.mg||S.force||S.pick||S.pend||S.guess||over());
 if(R0){if(left<=0){if(R0.k=='hint'){S.roll=null;A.doHint()}else act(()=>{S.roll=null;if(Math.random()<.5)S.act={id:Date.now()};else{S.stack=Math.min(3,S.stack+1);S.hist.push('สุ่มได้ Stack '+S.stack+'/3')}})}}
-else if(S.actDue>0&&!(S.act||S.actStep||S.ev||S.mg||S.force||S.pick||S.pend||S.guess||over()))act(()=>{S.actDue--;S.roll={k:'act',end:now()+3000}})}
+else if(!blocked&&S.due>0)act(()=>{S.roll={k:'hint',end:now()+3000}});
+else if(!blocked&&S.actDue>0)act(()=>{S.actDue--;S.roll={k:'act',end:now()+3000}})}
 setInterval(tick,200);
 function enter(code,role){ROOM=code;view=role;S=fresh();C=[];D={};try{localStorage.setItem(K,JSON.stringify({code,role}));NOTE=localStorage.getItem(K+code)||''}catch(e){}
 watch();ref('chat').on('child_added',x=>{const c=x.val();if(live)chatFx(c);C.push({...c,k:x.key});draw()},fail);ref('chat').once('value',()=>live=1);
@@ -225,16 +242,17 @@ draw()}
 const over=()=>!S.ready||S.hp<=0||!free().length;
 const H={
 actpick(d){if(!S.act||!d||d.id!=S.act.id||over())return;act(()=>{S.act=null;if(d.c=='play')S.actStep={s:'draw'};else{S.q++;S.b+=S.stack;S.stack=0;S.hist.push('กิจกรรมลับ: ออก รับ +1 คำถามปกติ')}})},
+rewardSeen(){if(S.rewardNotice&&!S.rewardNotice.pending)act(()=>{S.rewardNotice=null})},
 actdraw(){if(!S.actStep||S.actStep.s!='draw'||over())return;act(()=>{const k=['ส','อ','บ'][Math.random()*3|0];S.hist.push('กิจกรรมลับ: สุ่มได้ ['+k+']');if(k=='ส'){S.actStep={s:'wheel'};S.payDue=1}else{S.actStep=null;if(k=='อ'){S.mg={st:'choose',id:Date.now()};S.payDue=1}else S.force=1}})},
-actwheel(k){if(!S.actStep||S.actStep.s!='wheel'||(k!='w1'&&k!='w2'))return;S.actStep=null;spin(k)},
+actwheel(k){if(!S.actStep||S.actStep.s!='wheel'||(k!='w1'&&k!='w2'))return;act(()=>{S.actStep=null;spin(k,true)})},
 ev(a){if(S.ev&&!over())act(()=>evEnd(a||{}))},
 evre(){if(!over()&&S.secOn&&!S.secRe&&!S.ev&&!S.pend&&!S.guess&&S.hp>10)act(()=>{S.hp-=10;S.secRe=1;S.sec={left:2};evStart('se')})},
 wpick(x){if(S.pick&&free().includes(x))act(()=>{S.open[x]=S.sheet[x-1].n;S.pick=0;S.hist.push('กงล้อ: เฉลยอันดับ '+x)})},
 mgmode(m){if(S.mg&&S.mg.st=='choose'&&m=='rhythm')act(()=>{S.mg.st=m;if(m=='praise')S.mg.end=now()+20000})},
 mgscore(n){if(S.mg&&S.mg.st=='rhythm'&&n>=0&&n<=90)act(()=>reward(n,n+' ดาว'))},
-mgpick(x){if(S.mg&&S.mg.st=='pick'&&free().includes(x))act(()=>{S.open[x]=S.sheet[x-1].n;S.hp+=2;S.hist.push(`กล่อง [อ]: เฉลยอันดับ ${x} และ +2 HP`);S.mg=null})},
+mgpick(x){if(S.mg&&S.mg.st=='pick'&&free().includes(x))act(()=>{const name=S.sheet[x-1].n;S.open[x]=name;S.hp=Math.min(30,S.hp+2);S.hist.push(`กล่อง [อ]: เฉลยอันดับ ${x} (${name}) และ +2 HP`);S.rewardNotice={title:'รับรางวัลเรียบร้อย',score:S.mg.score,prize:'เฉลย 1 ตัวละคร +2 HP',detail:`อันดับ ${x}: ${name} · เพิ่มพลังชีวิต 2 หน่วย`,pending:false};S.mg=null})},
 ask(L){const nq=L.filter(x=>x.t=='q').length,nb=L.length-nq;if(over()||S.actStep||S.roll||S.act||S.force||S.ev||S.pend||S.guess||!L.length||L.length>3||nq>S.q||nb>S.b)return;act(()=>{const a=S.asked;S.q-=nq;S.b-=nb;S.bu+=nb;S.asked+=nq;if(S.asked>=42&&!S.reset){S.reset=1;S.paid=0}S.due+=Math.floor(S.asked/3)-Math.floor(a/3);if(Math.min(4,Math.floor(S.asked/6))>Math.min(4,Math.floor(a/6)))S.evDue++;S.pend=L})},
-guess(G){const f=free(),n=G.length;if(over()||S.actStep||S.act||(S.force&&n!=Math.min(3,f.length))||S.ev||S.pend||S.guess||!(f.length<3?n>=1&&n<=f.length:n==1||n==3)||new Set(G.map(g=>g.r)).size<n||G.some(g=>!f.includes(g.r)||S.tried[g.r+'|'+norm(g.n)]))return;act(()=>{const ok=G.filter(g=>norm(g.n)==norm(S.sheet[g.r-1].n)),bad=G.filter(g=>norm(g.n)!=norm(S.sheet[g.r-1].n)),rem=f.length;ok.forEach(g=>{S.open[g.r]=S.sheet[g.r-1].n;if(n==1&&S.asked>=S.cool)S.single=0});bad.forEach(g=>{S.tried[g.r+'|'+norm(g.n)]=1});const logTxt=G.map(g=>`อันดับ ${g.r}: ${g.n} (${norm(g.n)==norm(S.sheet[g.r-1].n)?'ถูก':'ผิด'})`).join(', ');S.hist.push('ทาย: '+logTxt);if(n==1){if(bad.length){if(rem>2)S.hp--;if(S.asked>=S.cool&&++S.single>=6){S.single=0;S.cool=S.asked+3}}}else{if(S.force){if(bad.length==0){S.hp+=2;S.b++;if(!Object.keys(S.letters).length)S.hp++}else{S.hp-=bad.length}S.force=0}else{if(bad.length==0){S.triple=0;S.b++;if(!Object.keys(S.letters).length)S.hp++}else if(bad.length==n){if(rem>2)S.hp--;if(++S.triple>=3){S.triple=0;S.cool=S.asked+3}}else if(rem>2){S.hp--}}}})},
+guess(G){const f=free(),n=G.length;if(over()||S.actStep||S.act||(S.force&&n!=Math.min(3,f.length))||S.ev||S.pend||S.guess||!(f.length<3?n>=1&&n<=f.length:n==1||n==3)||new Set(G.map(g=>g.r)).size<n||G.some(g=>!f.includes(g.r)||S.tried[g.r+'|'+norm(g.n)]))return;act(()=>{const ok=G.filter(g=>norm(g.n)==norm(S.sheet[g.r-1].n)),bad=G.filter(g=>norm(g.n)!=norm(S.sheet[g.r-1].n)),rem=f.length;S.lastGuessResult={correct:ok.map(g=>({r:g.r,n:S.sheet[g.r-1].n})),wrong:bad.map(g=>g.r),at:now()};ok.forEach(g=>{S.open[g.r]=S.sheet[g.r-1].n;if(n==1&&S.asked>=S.cool)S.single=0});bad.forEach(g=>{S.tried[g.r+'|'+norm(g.n)]=1});const logTxt=G.map(g=>`อันดับ ${g.r}: ${g.n} (${norm(g.n)==norm(S.sheet[g.r-1].n)?'ถูก':'ผิด'})`).join(', ');S.hist.push('ทาย: '+logTxt);if(n==1){if(bad.length){if(rem>2)S.hp--;if(S.asked>=S.cool&&++S.single>=6){S.single=0;S.cool=S.asked+3}}}else{if(S.force){if(bad.length==0){S.hp+=2;S.b++;if(!Object.keys(S.letters).length)S.hp++}else{S.hp-=bad.length}S.force=0}else{if(bad.length==0){S.triple=0;S.b++;if(!Object.keys(S.letters).length)S.hp++}else if(bad.length==n){if(rem>2)S.hp--;if(++S.triple>=3){S.triple=0;S.cool=S.asked+3}}else if(rem>2){S.hp--}}}})},
 buyq(){if(!over()&&S.hp>1&&S.q<45)act(()=>{S.hp--;S.q++})},
 buyb(){if(!over()&&S.hp>1&&S.b<50)act(()=>{S.hp--;S.b++})},
 b2q(){if(!over()&&S.b&&S.q<45)act(()=>{S.b--;S.q++;S.bu++})},
@@ -243,7 +261,7 @@ paid(){const p=free().flatMap(r=>cards(r).map(i=>[r,i]));if(!over()&&S.hp>5&&S.p
 r2(){if(!over()&&S.hp>4&&S.r2<3&&!S.r2req&&!S.open[2]&&cards(2).length)act(()=>S.r2req=1)}
 };
 
-const single=n=>n<18||n>35;
+const single=n=>true;
 const pre=p=>(single(questionSet.indexOf(p)+1)?'[อันดับ ] ':'')+p.q;
 const noRank=q=>/\[อันดับ\s*\]/.test(q)||(questionSet.some((x,i)=>single(i+1)&&q.includes(x.q))&&!/\[อันดับ\s*([1-9]|1[0-9]|20)\s*\]/.test(q));
 const RULES=`กติกา v1.1.0.7
@@ -284,15 +302,15 @@ if(lose||(code&&!win))hurt(lose)}
 /* MINIGAME */
 let seen=null,gt;
 function glow(){if(!S.ready){seen=null;return}const o=20-free().length,e=Math.min(4,Math.floor(S.asked/6));if(seen&&(o>seen[0]||e>seen[1])){$('#glow').className='on';clearTimeout(gt);gt=setTimeout(()=>$('#glow').className='',3500)}seen=[o,e]}
-function mgPlayer(){const m=S.mg;if(!m)return '';const t={choose:`${btn('mgmode:rhythm','▶ เริ่มกดจังหวะ 20 วิ','m')}`,rhythm:btn('mgplay','เริ่มกดจังหวะ 15 รอบ','m'),praise:`<p class="tm">คะแนน –/90 · ${cd(m.end)}</p><textarea data-k="praise" rows="4" placeholder="อวย Cerydra ให้สุดใจ">${esc(D.praise)}</textarea>${btn('mgsend','ส่งคำอวย','m')}`,judge:'<p>รอผู้คุมให้ดาว</p>',pick:`<p>👑 ได้ ${m.score} ดาว เลือกอันดับที่จะเฉลย</p>${sel('mgr',[['','เลือกอันดับ'],...free().map(r=>[r,'อันดับ '+r])])}${btn('mgpick','เปิดเฉลย','m')}`}[m.st];return box('กล่อง [อ] ชม Cerydra',t)}
+function mgPlayer(){const m=S.mg;if(!m)return '';const t={choose:`${btn('mgmode:rhythm','▶ เริ่มกดจังหวะ 25 วิ','m')}`,rhythm:btn('mgplay','เริ่มกดจังหวะ 15 รอบ','m'),praise:`<p class="tm">คะแนน –/90 · ${cd(m.end)}</p><textarea data-k="praise" rows="4" placeholder="อวย Cerydra ให้สุดใจ">${esc(D.praise)}</textarea>${btn('mgsend','ส่งคำอวย','m')}`,judge:'<p>รอผู้คุมให้ดาว</p>',pick:`<p>👑 ได้ ${m.score} ดาว เลือกอันดับที่จะเฉลย</p>${sel('mgr',[['','เลือกอันดับ'],...free().map(r=>[r,'อันดับ '+r])])}${btn('mgpick','เปิดเฉลย','m')}`}[m.st];return box('มินิเกม [อ] กดจังหวะ',t)}
 function mgControl(){const m=S.mg;if(!m)return '';let h=`<p class="mut">${{choose:'รอผู้เล่นกดเริ่ม',rhythm:'ผู้เล่นกำลังกดจังหวะ',praise:'รอคำอวย',judge:'ให้ดาวคำอวย',pick:'รอผู้เล่นเลือกอันดับ'}[m.st]}</p>`;if(m.st=='judge')h+=`<p>${esc(m.text)}</p>`+[[0,'0–29: +1 โบนัส'],[30,'30–49: +2 HP'],[50,'50–79: +3 โบนัส'],[80,'80–90: เฉลย 1 ตัว +2 HP']].map(([n,t])=>btn('mgtier:'+n,t)).join('');return box('กล่อง [อ]',h+btn('mgcancel','ยกเลิกกล่อง'))}
-function reward(n,label){S.hist.push('กล่อง [อ]: '+label);if(n>=80){S.mg={st:'pick',score:label};return}if(n>=50)S.b+=3;else if(n>=30)S.hp+=2;else S.b+=1;S.mg=null}
+function reward(n,label){S.hist.push('กล่อง [อ]: '+label);if(n>=80){S.rewardNotice={title:'ได้รับสิทธิ์รางวัลสูงสุด',score:n,prize:'เฉลย 1 ตัวละคร +2 HP',detail:'เลือกอันดับที่ยังไม่ถูกเฉลยเพื่อรับรางวัล',pending:true};S.mg={st:'pick',score:n};return}let prize='',detail='';if(n>=50){S.b+=3;prize='+3 คำถามโบนัส';detail='เพิ่มคำถามโบนัส 3 ข้อ'}else if(n>=30){S.hp=Math.min(30,S.hp+2);prize='+2 HP';detail='เพิ่มพลังชีวิต 2 หน่วย'}else{S.b+=1;prize='+1 คำถามโบนัส';detail='เพิ่มคำถามโบนัส 1 ข้อ'}S.rewardNotice={title:'ได้รับรางวัลแล้ว',score:n,prize,detail,pending:false}}
 let autoId=0;
 function autoMG(){const m=S.mg;if(view=='p'&&m&&m.st=='rhythm'&&autoId!=m.id){autoId=m.id;$('#modal').style.display='none';$('#gal').style.display='none';startMG()}}
 function startMG(){const el=$('#mg'),key=K+ROOM+'mg';let g={id:S.mg.id,n:0,score:0,end:now()+25000};try{const x=JSON.parse(localStorage.getItem(key));if(x&&x.id==g.id)g=x}catch(e){}
 const keep=()=>{try{localStorage.setItem(key,JSON.stringify(g))}catch(e){}};keep();let pos=0,goal,t0,raf,lock,nx,done;
-el.style.display='flex';el.style.flexDirection='column';
-el.innerHTML=`<div class="tm">คะแนนรวม <b id="sc">${g.score}</b>/90 · ${cd(g.end)}</div><img id="cim" alt=""><h2 id="rd"></h2><p id="res">&nbsp;</p><div class="bar"><i id="zo" style="width:24%;background:#3b82f655"></i><i id="zi" style="width:8%;background:var(--gold)"></i><i id="nd" style="width:4px;background:var(--ink)"></i></div><button class="m" id="tap">กด!</button>`;
+el.style.display='grid';el.style.placeItems='center';
+el.innerHTML=`<div class="mg-layout"><div class="mg-main"><div class="tm">คะแนนรวม <b id="sc">${g.score}</b>/90</div><img id="cim" alt=""><h2 id="rd"></h2><p id="res">&nbsp;</p><div class="bar"><i id="zo" style="width:24%;background:#3b82f655"></i><i id="zi" style="width:8%;background:var(--gold)"></i><i id="nd" style="width:4px;background:var(--ink)"></i></div><button class="m" id="tap">กด!</button></div><aside class="mg-side-clock"><small>เวลาที่เหลือ</small><strong>${cd(g.end)}</strong></aside></div>`;
 const finish=()=>{if(done)return;done=1;clearInterval(iv);clearTimeout(nx);cancelAnimationFrame(raf);send('mgscore',g.score);el.innerHTML=`<img src="${g.score>=80?'c3':g.score>=30?'c2':'c1'}.png" alt=""><h2>${g.score} / 90 ดาว (ส่งผลแล้ว)</h2><button class="m" id="ok">ปิด</button>`;$('#ok').onclick=()=>el.style.display='none'};
 const iv=setInterval(()=>{if(now()>=g.end)finish()},100);
 const round=()=>{if(g.n>=15||now()>=g.end)return finish();const z=g.n/5|0,dur=[1000,700,450][z];goal=12+Math.random()*76;lock=0;t0=performance.now();$('#rd').textContent=`รอบ ${g.n+1}/15 (${['ช้า','ปานกลาง','เร็ว'][z]})`;$('#zo').style.left=$('#zi').style.left=goal+'%';const nd=$('#nd'),move=t=>{const k=(Math.max(0,t-t0)/dur)%2;pos=(k>1?2-k:k)*100;nd.style.left=pos+'%';raf=requestAnimationFrame(move)};raf=requestAnimationFrame(move)};
@@ -330,9 +348,9 @@ S.ev=null;S.tm=null;if(e.t=='sp'){if(++S.spDone>=4&&!S.secOn){S.secOn=1;S.sec={l
 function evBox(){const e=S.ev;if(!e)return '';return box(e.t=='sp'?'⭐ อีเวนต์พิเศษ':'🔮 อีเวนต์ซีเคร็ต',`<p class="tm">${S.tm&&S.tm.end?cd(S.tm.end):''}</p>`+e.ranks.map(x=>`<p class="mut">อันดับ ${x}</p>`+sel('e'+x,[['','เลือกตัวละคร'],...CHARS.map(c=>[c,c])])).join('')+btn('evsend','ส่งคำตอบอีเวนต์','m'))}
 function pickBox(){return S.pick?box('กงล้อ: เลือกอันดับที่จะเฉลย',sel('wr',[['','เลือกอันดับ'],...free().map(x=>[x,'อันดับ '+x])])+btn('wpick','เฉลย','m')):''}
 const W={w1:[...Array(6).fill('+2 โบนัส'),'−2 HP'],w2:['−1 คำถาม','−1 HP','−1 คำถาม','−1 HP','−1 คำถาม','−1 HP','เฉลย +2HP']};
-function spin(k){const i=Math.random()*7|0;act(()=>{const v=W[k][i];if(v=='+2 โบนัส')S.b+=2;else if(v=='−2 HP')S.hp-=2;else if(v=='−1 HP')S.hp--;else if(v=='−1 คำถาม'){if(S.q>0)S.q--;else if(S.b>0)S.b--;else S.hp--}else{S.hp+=2;S.pick=1}S.wheel={k,i,id:Date.now()};S.log='กงล้อ: '+v;S.hist.push('กงล้อ: '+v)})}
-let lastW;
-function autoWheel(){if(!S.ready){lastW=undefined;return}const w=S.wheel,id=w?w.id:0;if(lastW===undefined||id==lastW){lastW=id;return}lastW=id;if(!w)return;const el=$('#wheel'),cols=['#1d4ed8','#b8933f'],L=W[w.k];
+function spin(k,inside=false){const i=Math.random()*7|0,apply=()=>{const v=W[k][i];if(v=='+2 โบนัส')S.b+=2;else if(v=='−2 HP')S.hp-=2;else if(v=='−1 HP')S.hp--;else if(v=='−1 คำถาม'){if(S.q>0)S.q--;else if(S.b>0)S.b--;else S.hp--}else{S.hp+=2;S.pick=1}S.wheel={k,i,id:Date.now()};S.log='กงล้อ: '+v;S.hist.push('กงล้อ: '+v)};if(inside)apply();else act(apply)}
+let lastW=0;
+function autoWheel(){if(!S.ready){lastW=0;return}const w=S.wheel,id=w?w.id:0;if(id==lastW)return;lastW=id;if(!w)return;const el=$('#wheel'),cols=['#1d4ed8','#b8933f'],L=W[w.k];
 el.innerHTML=`<div class="ptr">▼</div><div class="disc" style="background:conic-gradient(${L.map((_,j)=>(j==6?'#be123c':cols[j%2])+` ${j*360/7}deg ${(j+1)*360/7}deg`).join(',')})">${L.map((t,j)=>`<span style="transform:rotate(${(j+.5)*360/7}deg)">${t}</span>`).join('')}</div><h2 class="res">${L[w.i]}</h2>`;el.style.display='grid';el.querySelector&&el.querySelector('.disc')&&el.querySelector('.disc').style.setProperty('--to',(1800-(w.i+.5)*360/7)+'deg');setTimeout(()=>el.style.display='none',5500)}
 /* ANSWER KEY VALIDATION */
 function validateSheet(text){const L=text.replace(/\s+$/,'').split('\n'),known=new Set(CHARS.map(norm)),first={},errors=[],sheet=[];
@@ -350,7 +368,6 @@ evsend(){const a={};S.ev.ranks.forEach(x=>a[x]=D['e'+x]||'');modal('ส่งค
 evskip(){modal('ข้ามอีเวนต์นี้?',()=>act(()=>evEnd({})))},
 evre(){modal('ใช้ 10 HP เรียกอีเวนต์ซีเคร็ต?',()=>send('evre'))},
 wpick(){const x=+D.wr;if(!x)return toast('เลือกอันดับก่อน');delete D.wr;send('wpick',x)},
-tm(k){const t=S.tm;if(k=='start'){if(t&&t.end>now())return;S.tm={end:now()+(t&&t.left||60000)}}else if(k=='stop'){if(!t||!t.end||t.end<=now())return;S.tm={left:t.end-now()}}else S.tm=null;save();draw()},
 gal(){const g=$('#gal');clearInterval(lk);lk=0;g.style.display='block';if(!(view=='p'&&S.tm&&S.tm.end>now()))return gd();let n=3;const show=()=>g.innerHTML=`<div class="gh"><p class="tm">กำลังออกจากหน้าตอบ… ${n}</p>${btn('galx','ยกเลิก','m')}</div>`;show();lk=setInterval(()=>{if(--n)return show();clearInterval(lk);lk=0;gd()},1000)},
 galx(){clearInterval(lk);lk=0;$('#gal').style.display='none'},
 gm(k){gm=k;gf='';gd()},
@@ -360,17 +377,17 @@ eladd(){const n=(D.el||'').trim(),v=getEl();if(!n||CHARS.concat(v.add).includes(
 sum(){const t=sumText(),no=()=>modal(t);navigator.clipboard?navigator.clipboard.writeText(t).then(()=>modal('คัดลอกแล้ว'),no):no()},
 tab(k){tab=k;draw()},
 copy(){const no=()=>modal('รหัสห้อง: '+ROOM);navigator.clipboard?navigator.clipboard.writeText(ROOM).then(()=>modal('คัดลอกรหัส '+ROOM+' แล้ว'),no):no()},
-mgopen(){modal('เปิดกล่อง [อ] ให้ผู้เล่น?',()=>act(()=>S.mg={st:'choose',id:Date.now()}))},
-mgmode(m){modal('เริ่มกดจังหวะ 20 วิ?',()=>{send('mgmode',m);toast('ส่งแล้ว รอเครื่องผู้คุมรับ')})},
+mgmode(m){modal('เริ่มกดจังหวะ 25 วินาที?',()=>{send('mgmode',m);toast('ส่งแล้ว รอเครื่องผู้คุมรับ')})},
 mgplay(){startMG()},
 mgpick(){const r=+D.mgr;if(!free().includes(r))return modal('เลือกอันดับก่อน');modal('เฉลยอันดับ '+r+'?',()=>{delete D.mgr;send('mgpick',r)})},
 mgcancel(){modal('ยกเลิกกล่อง [อ]? ',()=>act(()=>S.mg=null))},
+rewardSeen(){send('rewardSeen')},
 rules(){modal(RULES+(S.mg||S.hist.some(x=>x.startsWith('กล่อง [อ]'))?'\n\nกล่อง [อ] กดจังหวะ 15 รอบ: ตรง 6 ใกล้ 3 พลาด 0 ดาว (เต็ม 90)':''))},
 stk(s){say({s})},
 react(e){say({e:1,t:e})},
 del(k){modal('ลบข้อความนี้?',()=>ref('chat/'+k).remove().catch(fail))},
-  rndq(i){const used=[0,1,2].map(k=>D['q'+k]);const pool=questionSet.filter(x=>!used.some(u=>u&&u.includes(x.q)));const p=(pool.length?pool:questionSet)[Math.random()*(pool.length||questionSet.length)|0];D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
-pickq(i,idx){if(idx===''){D['q'+i]=D[`c${i}1`]=D[`c${i}2`]=D[`c${i}3`]='';return draw()}const p=questionSet[+idx];D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
+  rndq(i){const used=[0,1,2].filter(k=>k!==i).map(k=>D['qi'+k]).filter(v=>Number.isInteger(v));const pool=questionSet.map((x,idx)=>({x,idx})).filter(o=>!used.includes(o.idx));const picked=(pool.length?pool:questionSet.map((x,idx)=>({x,idx})))[Math.random()*(pool.length||questionSet.length)|0];const p=picked.x;D['qi'+i]=picked.idx;D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
+pickq(i,idx){if(idx===''){delete D['qi'+i];D['q'+i]=D[`c${i}1`]=D[`c${i}2`]=D[`c${i}3`]='';return draw()}const n=+idx,p=questionSet[n];if(!p)return;D['qi'+i]=n;D['q'+i]=pre(p);D[`c${i}1`]=p.c[0];D[`c${i}2`]=p.c[1];D[`c${i}3`]=p.c[2];draw()},
 
 check(){const v=validateSheet(D.sheet||'');modal(v.errors.length?'พบ '+v.errors.length+' ข้อผิดพลาด\n'+v.errors.join('\n'):'โพยผ่านการตรวจทั้ง 20 อันดับ')},
 start(){const v=validateSheet(D.sheet||'');if(v.errors.length)return modal('เริ่มเกมไม่ได้\n'+v.errors.join('\n'));D={};act(()=>{S.ready=1;S.sheet=v.sheet});S.u=[];save();draw()},
@@ -383,7 +400,7 @@ join(){const c=(D.code||'').trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c))ret
 leave(){modal('ออกจากห้อง?',async()=>{if(view=='p'){try{await ref('presence').onDisconnect().cancel();await ref('presence').set({on:false,left:true,at:now()})}catch(e){}}forget();location.reload()})},
 ask(){const L=[];for(let i=0;i<3;i++){const q=(D['q'+i]||'').trim().replace('[อันดับ ]',D['k'+i]?`[อันดับ ${D['k'+i]}]`:'[อันดับ ]'),c=[1,2,3].map(j=>(D[`c${i}${j}`]||'').trim());if(!q&&!c.join(''))continue;if(!q||c.some(x=>!x))return modal(`คำถามที่ ${i+1} ต้องกรอกคำถามและช้อยส์ให้ครบ`);L.push({q,c,t:D['t'+i]||'q'})}
 const nq=L.filter(x=>x.t=='q').length,nb=L.length-nq;if(L.some(x=>noRank(x.q)))return modal('เลือกอันดับ 1–20 ให้ครบก่อนส่ง');if(!L.length)return modal('กรอกอย่างน้อย 1 คำถาม');if(nq>S.q||nb>S.b)return modal('คำถามปกติหรือโบนัสไม่พอ');
-modal(`ส่ง ${L.length} ข้อ (ปกติ ${nq}, โบนัส ${nb})?`,()=>{for(let i=0;i<3;i++)['k'+i,'q'+i,`c${i}1`,`c${i}2`,`c${i}3`].forEach(k=>delete D[k]);send('ask',L)})},
+modal(`ส่ง ${L.length} ข้อ (ปกติ ${nq}, โบนัส ${nb})?`,()=>{for(let i=0;i<3;i++)['k'+i,'q'+i,'qi'+i,`c${i}1`,`c${i}2`,`c${i}3`].forEach(k=>delete D[k]);send('ask',L)})},
 mark(i,v){D['a'+i]=v;draw()},
 answer(){if(S.pend.some((_,i)=>!D['a'+i]))return modal('ตอบให้ครบทุกข้อก่อน');act(()=>{let pm=0;S.pend.forEach((x,i)=>{const v=D['a'+i];if(v=='?'&&!S.qlock&&S.qc<6){S.q=Math.min(45,S.q+1);if(++S.qc==6)S.qlock=S.asked+3}if(v=='+'||v=='-')pm++;S.hist.push(`ถาม: ${x.q} (1 ${x.c[0]}, 2 ${x.c[1]}, 3 ${x.c[2]}) ตอบ: ${v}${v=='?'&&D['why'+i]?' '+D['why'+i]:''}`);delete D['a'+i];delete D['why'+i]});if(pm>=2)S.q++;if(S.qlock&&S.asked>=S.qlock){S.qlock=0;S.qc=0}S.pend=null;turnTick();evNext()})},
 guess(){const f=free(),n=Math.min(+(D.n||1),f.length),G=[...Array(n)].map((_,i)=>({r:+D['r'+i],n:(D['g'+i]||'').trim()}));if(G.some(g=>!f.includes(g.r)||!g.n))return modal('เลือกอันดับและกรอกชื่อให้ครบ');if(new Set(G.map(g=>g.r)).size<n)return modal('เลือกอันดับซ้ำกัน');const d=G.find(g=>S.tried[g.r+'|'+g.n.toLowerCase()]);if(d)return modal(`เคยทาย ${d.n} ในอันดับ ${d.r} แล้ว ห้ามทายซ้ำ`);
@@ -403,15 +420,10 @@ q2hp(){modal('แลก 1 คำถามปกติเป็น 1 HP?',()=>sen
 paid(){modal('ใช้ 5 HP สุ่มคำใบ้และอักษรตัวแรก?',()=>send('paid'))},
 r2(){modal('ใช้ 4 HP ขอใบ้อันดับ 2? ผู้คุมจะเป็นคนเลือกใบ',()=>send('r2'))},
 bm(){D.bm=!D.bm;if(D.bm)say({s:'c2',t:'เปิดกล่อง [บ]'});draw()},
-ev6(){modal('บวก +6 โบนัส (อีเวนต์)?',()=>act(()=>S.b+=6))},
-ev12(){modal('บวก +12 โบนัส และสุ่มเปิดอักษร 1 ตัว?',()=>act(()=>{S.b+=12;const f=free().filter(r=>!S.letters[r]);if(f.length){const r=f[Math.random()*f.length|0];S.letters[r]=S.sheet[r-1].n[0].toUpperCase();S.hist.push(`ซีเคร็ต: เปิดอักษรอันดับ ${r}`)}}))},
 pick(i){act(()=>{S.hp-=4;S.r2++;S.r2req=0;reveal(2,+i)})},
-hint(){if(!S.roll&&S.due)act(()=>S.roll={k:'hint',end:now()+3000})},
 doHint(){act(()=>{S.due--;if(Math.random()>=1/3){S.log='รอบนี้คำใบ้ไม่ออก';return}const r=1+(Math.random()*20|0),i=Math.random()*3|0;if(S.open[r]||S.used[r+'-'+i]){S.b++;S.log='คำใบ้ซ้ำหรือเปิดแล้ว ได้ 1 โบนัส'}else{reveal(r,i);S.log='ได้คำใบ้อันดับ '+r}})},
-rng(k){if(k[0]=='w')return spin(k);const p=a=>a[Math.random()*a.length|0],m='เสีย 1 คำถามปกติ (ไม่มีหักโบนัส ไม่มีอีกหัก 1 HP)';act(()=>S.log={act:p(['ได้กิจกรรมลับ','ได้ 1 Stack']),mini:p(['มินิเกม [ส]','มินิเกม [อ]','มินิเกม [บ]']),w1:p([...Array(6).fill('+2 โบนัส'),'เสีย 2 HP']),w2:p([m,m,m,'เสีย 1 HP','เสีย 1 HP','เสีย 1 HP','เฉลยเลือกเอง 1 ตัว และ +2 HP'])}[k])},
-adj(k,v){act(()=>{S[k]=Math.max(0,S[k]+ +v)})},
-undo(){const u=S.u,p=u.pop();S=Object.assign(fresh(),JSON.parse(p),{u});D={};save();draw()},
-new(){modal('ลบเกมนี้และเริ่มใหม่?',()=>{S=fresh();D={};save();draw()})},
+undo(){if(!S.u.length)return toast('ไม่มีขั้นตอนให้ย้อนกลับ');const u=S.u,p=u.pop();S=Object.assign(fresh(),JSON.parse(p),{u});D={};save();draw()},
+new(){modal('เริ่มเกมใหม่? จะล้างโพย ตาราง 20 อันดับ HP คำถาม โบนัส กิจกรรม Stack มินิเกม และประวัติการเล่น โดยคงห้องและแชทไว้',()=>{S=fresh();D={};save();draw()})},
 chat(){const t=(D.msg||'').trim();if(t){delete D.msg;ref('chat').push({w:view,t:t.slice(0,400)}).catch(fail);draw()}}
 };
 document.addEventListener('click',e=>{
