@@ -211,7 +211,7 @@ function watch(){if(view=='c'){ref('presence').on('value',x=>{P=x.val();draw()},
 db.ref('.info/connected').on('value',x=>{if(!x.val())return toast('ขาดการเชื่อมต่อ กำลังต่อใหม่');const q=ref('presence'),stamp=firebase.database.ServerValue.TIMESTAMP;q.onDisconnect().set({on:false,at:stamp}).then(()=>q.set({on:true,at:stamp})).catch(fail)});
 ref('player').on('value',x=>{if(x.val()!=UID){forget();modal('ที่นั่งถูกปล่อยแล้ว',()=>location.reload());ref('player').off()}},fail)}
 let was=false;
-function tick(){if(!ROOM||!S.ready){$('#roll').style.display='none';return}const R0=S.roll,left=R0?Math.ceil((R0.end-now())/1000):0,el=$('#roll');el.className='roll-corner';el.style.display=left>0?'block':'none';if(left>0)el.innerHTML=`<div class="num">${Math.min(5,left)}</div><p style="margin:4px 0 0;font-size:12px">${R0.k=='hint'?'สุ่มคำใบ้':'สุ่มกิจกรรม / Stack'}</p>`;}
+function tick(){if(!ROOM||!S.ready){$('#roll').style.display='none';return}const R0=S.roll,left=R0?Math.ceil((R0.end-now())/1000):0,el=$('#roll');el.className='roll-corner';el.style.display=left>0?'block':'none';if(left>0)el.innerHTML=`<div class="num">${Math.min(5,left)}</div><p style="margin:4px 0 0;font-size:12px">${R0.k=='hint'?'สุ่มคำใบ้':'สุ่มกิจกรรม / Stack'}</p>`;
 if(view!='c')return;if(expired()!=was){was=!!expired();draw()}
 if(R0){if(left<=0){if(R0.k=='hint'){S.roll=null;A.doHint()}else act(()=>{S.roll=null;if(Math.random()<.5)S.act={id:Date.now()};else{S.stack=Math.min(3,S.stack+1);S.hist.push('สุ่มได้ Stack '+S.stack+'/3')}})}}
 else if(S.actDue>0&&!(S.act||S.actStep||S.ev||S.mg||S.force||S.pick||S.pend||S.guess||over()))act(()=>{S.actDue--;S.roll={k:'act',end:now()+3000}})}
