@@ -195,7 +195,7 @@ if(!UID)h+='<p>กำลังเชื่อมต่อ…</p>';
 else if(!ROOM)h+=home();
 else{h+=`<p>รหัสห้อง <b>${ROOM}</b> ${btn('copy','📋 คัดลอก')} คุณคือ${view=='c'?'ผู้คุม':'ผู้เล่น'} ${btn('leave','ออกจากห้อง')}</p>`;
 if(!S.ready)h+=view=='c'?setup():'<p>รอผู้คุมตั้งโพย…</p>';
-else h+=tabs()+(S.tm?`<p class="tm">อีเวนต์ ${cd(S.tm.end,S.tm.left)}</p>`:'')+status()+summary()+(view=='p'?player():control())
+else h+=tabs()+(S.tm?`<p class="tm">อีเวนต์ ${cd(S.tm.end,S.tm.left)}</p>`:'')+status()+summary()+(view=='p'?player():control());
 
 h+=box('ประวัติถาม-ตอบและคำทาย',[...S.hist].reverse().map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>');
 h+=box('แชท',C.map(c=>`<div><b>${c.w=='c'?'ผู้คุม':'ผู้เล่น'}:</b> ${esc(c.t)}${/^c[123]$/.test(c.s)?`<img src="${c.s}.png" width="72" alt="">`:''}${view=='c'?' '+btn('del:'+c.k,'✕'):''}</div>`).join('')+inp('msg','พิมพ์ข้อความ')+btn('chat','ส่ง')+ctl())}
