@@ -413,9 +413,26 @@ undo(){const u=S.u,p=u.pop();S=Object.assign(fresh(),JSON.parse(p),{u});D={};sav
 new(){modal('ลบเกมนี้และเริ่มใหม่?',()=>{S=fresh();D={};save();draw()})},
 chat(){const t=(D.msg||'').trim();if(t){delete D.msg;ref('chat').push({w:view,t:t.slice(0,400)}).catch(fail);draw()}}
 };
-$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.tagName!='SELECT'){const[n,...x]=b.dataset.a.split(':');A[n](...x)}});
-$('#app').addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-note')){NOTE=t.value;try{localStorage.setItem(K+ROOM,NOTE)}catch(e){}}else if(t.dataset.k){D[t.dataset.k]=t.value;if(t.dataset.k=='n')draw()}});
-  $('#app').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(b){const[n,...x]=b.dataset.a.split(':');A[n](...x,b.value)}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(b&&b.tagName!='SELECT'){const[n,...x]=b.dataset.a.split(':');A[n](...x);return}
+  const c=e.target.closest('[data-c]');
+  if(c){const v=c.dataset.c;if(v=='play'||v=='skip')send('actpick',{id:S.act.id,c:v});else if(v=='draw')send('actdraw');else if(v=='w1'||v=='w2')send('actwheel',v)}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.hasAttribute('data-note')){NOTE=t.value;try{localStorage.setItem(K+ROOM,NOTE)}catch(e){}}
+  else if(t.dataset.k){D[t.dataset.k]=t.value;if(t.dataset.k=='n')draw()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.k){D[t.dataset.k]=t.value;if(t.dataset.k=='n')draw()}
+  const b=t.closest('[data-a]');
+  if(b){const[n,...x]=b.dataset.a.split(':');A[n](...x,b.value)}
+});
+$('#fg').onclick=()=>A.gal();
+$('#fr').onclick=()=>A.rules();
+$('#ft').onclick=()=>{const r=document.documentElement,d=r.dataset.theme=='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
 
 draw();
 db=firebase.database();db.ref('.info/serverTimeOffset').on('value',x=>off=x.val()||0);
