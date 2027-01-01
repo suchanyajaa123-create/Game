@@ -197,7 +197,7 @@ else{h+=`<p>รหัสห้อง <b>${ROOM}</b> ${btn('copy','📋 คัด
 if(!S.ready)h+=view=='c'?setup():'<p>รอผู้คุมตั้งโพย…</p>';
 else h+=tabs()+(S.tm?`<p class="tm">อีเวนต์ ${cd(S.tm.end,S.tm.left)}</p>`:'')+status()+summary()+(view=='p'?player():control())
 
-+box('ประวัติถาม-ตอบและคำทาย',[...S.hist].reverse().map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>');
+h+=box('ประวัติถาม-ตอบและคำทาย',[...S.hist].reverse().map(x=>`<p>${esc(x)}</p>`).join('')||'<p class="mut">ยังไม่มีประวัติ</p>');
 h+=box('แชท',C.map(c=>`<div><b>${c.w=='c'?'ผู้คุม':'ผู้เล่น'}:</b> ${esc(c.t)}${/^c[123]$/.test(c.s)?`<img src="${c.s}.png" width="72" alt="">`:''}${view=='c'?' '+btn('del:'+c.k,'✕'):''}</div>`).join('')+inp('msg','พิมพ์ข้อความ')+btn('chat','ส่ง')+ctl())}
 if(ROOM&&view=='c')h=pres()+h;a.innerHTML=h;if(ROOM&&S.ready)a.dataset.tab=tab;else delete a.dataset.tab;a.querySelectorAll('input,textarea').forEach(x=>{x.setAttribute('autocomplete','off');x.setAttribute('autocorrect','off');x.setAttribute('autocapitalize','off');x.spellcheck=false});glow();fx();drawAct();if(view=='p'&&S.force)D.n=Math.min(3,free().length);autoMG();autoWheel();const n=k?a.querySelector(`[data-k="${k}"]`):nt?a.querySelector('[data-note]'):null;if(n){n.focus();try{n.setSelectionRange(at,at)}catch(e){}}}
 
